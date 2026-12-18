@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 ## [Unreleased]
 
 ### Geändert
+- `ARPCONF=cache-size` setzt jetzt die Cachegröße statt der Gültigkeitsdauer (#1)
 - Testzahlen und Preset `ubsan-clang` in `doc/build.md` nachgezogen (`docs/sync-test-counts`)
 - Dokumentation neu auf Deutsch (README, Build, Installation, Konfiguration, TLS, Betrieb, Entwicklung, Migration), Handbuch 9.9 unter `doc/legacy/`, veraltete Dateien in `delegate/` entfernt (`docs/update-documentation`)
 - Grenzen nach System statt fest, `RLIMIT_NOFILE` angehoben, Backlog nach `somaxconn`, `MAXIMA=delegated` nach Speicher und Deskriptoren, 1.200 gleichzeitige Verbindungen ohne Fehler (`feature/session-limits`)
