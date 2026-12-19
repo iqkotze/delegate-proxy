@@ -10,6 +10,7 @@ DeleGate 9.9.13 ist ein Multi-Protokoll-Proxy (HTTP, HTTPS/TLS, FTP, SOCKS, SMTP
 * `tools/` Skripte, `ci/` CI-Jobs und Baselines, `.gitlab-ci.yml`
 * `contrib/` systemd-Unit, Beispielkonfiguration
 * `.claude/agents/` Subagenten `implementer`, `reviewer`, `helper` und `docs` für Aufträge der Hauptsession
+* `.claude/hooks/precompact-snapshot.sh` sichert vor jedem Compact Transkript und Git-Status nach `~/.claude/compact-snapshots/delegate-proxy/` (die letzten 10). Fehlt in der Zusammenfassung ein Detail, steht es dort.
 * `doc/` Dokumentation, Einstieg `doc/README.md`, Referenz `doc/reference/parameters.md` (generiert)
 
 ## Befehle

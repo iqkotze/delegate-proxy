@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreCompact": [
+      {
+        "matcher": "manual|auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/precompact-snapshot.sh",
+            "timeout": 60,
+            "statusMessage": "Saving snapshot..."
+          }
+        ]
+      }
+    ]
+  }
+}
