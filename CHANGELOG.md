@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 ## [Unreleased]
 
 ### Geändert
+- PreCompact-Hook `.claude/hooks/precompact-snapshot.sh` aus `dienstplan` übernommen, sichert Transkript und Git-Status vor jedem Compact
 - Subagenten `implementer`, `reviewer`, `helper` und `docs` unter `.claude/agents/`, übernommen aus `dienstplan` und an die Projektregeln angepasst
 - Coverage erfasst die Server-Prozesse (Build-Verzeichnis für nobody beschreibbar, Zähler vor `_exit()`), neues Skript `tools/test-inventory.py`, Unit-Tests für `ARPCONF`
 - `ARPCONF=cache-size` setzt jetzt die Cachegröße statt der Gültigkeitsdauer (#1)
