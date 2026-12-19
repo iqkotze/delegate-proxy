@@ -34,7 +34,18 @@ Startet die libFuzzer-Ziele aus `tests/fuzz/` je eine feste Zeit lang. Die Ziele
 
 Baut mit dem Preset `coverage` (gcc `--coverage`, `-O0`), führt alle Tests aus und erzeugt Berichte mit `gcovr`. Das Skript schreibt `build/coverage/report/cobertura.xml`, `summary.txt` und `html/index.html`. Auf der Standardausgabe stehen die Zeilen- und Funktionsabdeckung. Es braucht `gcovr`.
 
+`delegated` wechselt unter root zum Benutzer nobody. Deshalb gibt das Skript das Build-Verzeichnis vor dem Testlauf für alle Benutzer frei, sonst fehlen die Zähler der Server-Prozesse. Die Option `DG_COVERAGE` im Preset schreibt die Zähler außerdem vor jedem `_exit()` (`delegate/cmake/gcov_exit.cpp`).
+
     tools/coverage.sh
+
+## test-inventory.py
+
+Listet die registrierten Tests nach Label und die GoogleTest-Suiten mit ihrer Testzahl. Liegt ein Bericht von `tools/coverage.sh` vor, folgt die Zeilenabdeckung je Verzeichnis mit den größten Dateien ohne Abdeckung. Die Ausgabe ist Markdown.
+
+    tools/test-inventory.py
+    tools/test-inventory.py -b build/asan -n 25 > build/coverage/report/inventory.md
+
+`-b` setzt das Build-Verzeichnis (Standard `build/debug`), `-c` den Cobertura-Bericht (Standard `build/coverage/report/cobertura.xml`), `-n` die Zahl der Dateien je Liste (Standard 15).
 
 ## analyze.sh
 

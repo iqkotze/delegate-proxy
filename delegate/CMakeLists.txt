@@ -107,6 +107,10 @@ add_dependencies(delegated dg_params_gen)
 target_link_libraries(delegated PRIVATE dg_core dg_resolvy dg_teleport dg_md5 dg_cfi
                       dg_rary dg_gates dg_mimekit dg_fsx ${DG_SYSLIBS} dg_subst ${DG_SYSLIBS})
 target_link_options(delegated PRIVATE -Wl,-Map=${CMAKE_BINARY_DIR}/delegated.map)
+if(DG_COVERAGE)
+  target_sources(delegated PRIVATE ${DG_ROOT}/cmake/gcov_exit.cpp)
+  target_link_options(delegated PRIVATE -Wl,--wrap=_exit)
+endif()
 add_custom_command(TARGET delegated POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:delegated> $<TARGET_FILE:delegated>.signer
   COMMAND sh -c "'$<TARGET_FILE:delegated>.signer' -Fesign -s -w '$<TARGET_FILE:delegated>' >/dev/null 2>&1 || true"

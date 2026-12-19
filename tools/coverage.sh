@@ -10,6 +10,8 @@ out=$dir/report
 cmake -S "$root/delegate" --preset coverage -B "$dir" >/dev/null
 cmake --build "$dir" >"$dir/build.log" 2>&1
 find "$dir" -name '*.gcda' -delete
+# delegated drops to nobody when started as root and must be able to write the counters
+chmod -R a+rwX "$dir"
 ctest --test-dir "$dir" --output-on-failure -j"$(nproc)"
 
 mkdir -p "$out/html"
