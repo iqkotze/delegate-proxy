@@ -85,6 +85,7 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_FLAGS_DEBUG": "-O0 -g",
         "CMAKE_CXX_FLAGS": "--coverage",
+        "DG_COVERAGE": "ON",
         "CMAKE_EXE_LINKER_FLAGS": "--coverage",
         "CMAKE_CXX_COMPILER": "g++"
       }
