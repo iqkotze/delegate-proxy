@@ -13,6 +13,7 @@ set(IMPSIZE "10000" CACHE STRING "Size limit for embedded files")
 option(DG_BUILD_SUBIN "Build the subin helper programs" OFF)
 option(DG_EXTRA_WARNINGS "Enable additional compiler warnings" OFF)
 option(DG_WERROR "Treat compiler warnings as errors" OFF)
+option(DG_COVERAGE "Dump gcov counters before _exit (for the coverage preset)" OFF)
 option(DG_BUILD_FUZZ "Build the libFuzzer targets (needs clang)" OFF)
 
 find_package(GTest QUIET)

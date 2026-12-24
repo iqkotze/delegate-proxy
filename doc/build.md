@@ -78,6 +78,7 @@ Die Optionen stehen in `delegate/cmake/DgOptions.cmake`, `delegate/cmake/DgInsta
 | `DG_EXTRA_WARNINGS` | `OFF` | zusätzliche Compilerwarnungen |
 | `DG_WERROR` | `OFF` | Warnungen als Fehler |
 | `DG_BUILD_FUZZ` | `OFF` | baut die libFuzzer-Ziele, braucht clang |
+| `DG_COVERAGE` | `OFF` | schreibt die gcov-Zähler vor jedem `_exit()`, vom Preset `coverage` gesetzt |
 | `DG_BUILD_TESTS` | `ON`, wenn GoogleTest gefunden wird | baut die Unit-Tests |
 | `DG_LOAD_TESTS` | `OFF` | registriert den Lasttest, braucht `wrk` |
 
