@@ -88,7 +88,7 @@ ARPCONF=cache-expire:120
 |---|---|---|---|---|
 | `cache-expire` | `cache-expire:seconds` | `60` | Seconds an ARP cache entry stays valid | `ARPCONF=cache-expire:120` |
 | `cache-file` | `cache-file:path` | `${ACTDIR}/delegate-arp` | File that holds the ARP cache | `ARPCONF=cache-file:/run/delegate/arp` |
-| `cache-size` | `cache-size:N` | `256` | Stores the value in the cache expire variable, like cache-expire; the size is not set | `ARPCONF=cache-size:256` |
+| `cache-size` | `cache-size:N` | `256` | Number of entries in the ARP cache | `ARPCONF=cache-size:256` |
 | `command` | `command:commandLine` | `arp %A` | Command that looks up the MAC address of an IP address (%A) | `ARPCONF="command:arp -n %A"` |
 
 Source: `delegate/src/inets.cpp`

@@ -5472,7 +5472,7 @@ const char *MD5_CACHE = "${ACTDIR}/delegate-md5";
 DG_PARAM(ARPCONF, "ARPCONF=name:value", "command:arp %A", "ARP lookup settings: command, cache-file, cache-size, cache-expire", "ARPCONF=cache-expire:120")
 DG_PARAM_SUB(ARPCONF, "command", "command:commandLine", "arp %A", "Command that looks up the MAC address of an IP address (%A)", "ARPCONF=\"command:arp -n %A\"")
 DG_PARAM_SUB(ARPCONF, "cache-file", "cache-file:path", "${ACTDIR}/delegate-arp", "File that holds the ARP cache", "ARPCONF=cache-file:/run/delegate/arp")
-DG_PARAM_SUB(ARPCONF, "cache-size", "cache-size:N", "256", "Stores the value in the cache expire variable, like cache-expire; the size is not set", "ARPCONF=cache-size:256")
+DG_PARAM_SUB(ARPCONF, "cache-size", "cache-size:N", "256", "Number of entries in the ARP cache", "ARPCONF=cache-size:256")
 DG_PARAM_SUB(ARPCONF, "cache-expire", "cache-expire:seconds", "60", "Seconds an ARP cache entry stays valid", "ARPCONF=cache-expire:120")
 void scan_ARPCONF(DGC*ctx,PCStr(conf)){
 	IStr(nam,32);
@@ -5485,7 +5485,7 @@ void scan_ARPCONF(DGC*ctx,PCStr(conf)){
 		ARP_CACHE = stralloc(val);
 	}else
 	if( isinListX(nam,"cache-size","c") ){
-		ARP_CACHE_EXPIRE = atoi(val);
+		ARP_CACHE_SIZE = atoi(val);
 	}else
 	if( isinListX(nam,"cache-expire","c") ){
 		ARP_CACHE_EXPIRE = atoi(val);
