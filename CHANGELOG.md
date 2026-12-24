@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 ## [Unreleased]
 
 ### Geändert
+- Subagenten `implementer`, `reviewer`, `helper` und `docs` unter `.claude/agents/`, übernommen aus `dienstplan` und an die Projektregeln angepasst (`feature/claude-agents`)
 - Coverage erfasst die Server-Prozesse (Build-Verzeichnis für nobody beschreibbar, Zähler vor `_exit()`), neues Skript `tools/test-inventory.py` (`feature/coverage-server-processes`)
 - Testzahlen und Preset `ubsan-clang` in `doc/build.md` nachgezogen (`docs/sync-test-counts`)
 - Dokumentation neu auf Deutsch (README, Build, Installation, Konfiguration, TLS, Betrieb, Entwicklung, Migration), Handbuch 9.9 unter `doc/legacy/`, veraltete Dateien in `delegate/` entfernt (`docs/update-documentation`)

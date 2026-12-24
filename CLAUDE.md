@@ -9,6 +9,7 @@ DeleGate 9.9.13 ist ein Multi-Protokoll-Proxy (HTTP, HTTPS/TLS, FTP, SOCKS, SMTP
 * `tests/` `unit/` (GoogleTest), `tls/`, `examples/`, `install/`, `fuzz/`
 * `tools/` Skripte, `ci/` CI-Jobs und Baselines, `.gitlab-ci.yml`
 * `contrib/` systemd-Unit, Beispielkonfiguration
+* `.claude/agents/` Subagenten `implementer`, `reviewer`, `helper` und `docs` für Aufträge der Hauptsession
 * `doc/` Dokumentation, Einstieg `doc/README.md`, Referenz `doc/reference/parameters.md` (generiert)
 
 ## Befehle
