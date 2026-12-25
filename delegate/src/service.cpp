@@ -593,7 +593,6 @@ int DELAY_REJECT_S = 60;
 int DELAY_UNKNOWN_S = 60;
 int DELAY_REJECT_P = 0;
 int DELAY_UNKNOWN_P = 0;
-int DELAY_ERROR = 30;
 int DELAY_OVERLOOK = 5;
 
 int server_open_localhost(PCStr(what),PVStr(path),int nlisten);
@@ -852,25 +851,6 @@ void delayRejectX(Connection *Conn,int self,PCStr(sproto),PCStr(shost),int sport
 	ProcTitle(Conn,"(reject:%d)%s://%s/",delays,DST_PROTO,DST_HOST);
 	delayClose(AVStr(spath),clsock,delays);
 	File_touch(cpath,time(0));
-}
-void delayConnError(Connection *Conn,PCStr(req))
-{	int delay;
-	CStr(path,1024);
-	CStr(msg,0x4000);
-
-/*
-The delay should be done just after accept() ...
-
-	delay = DELAY_ERROR;
-	if( !doDelay(Conn,"error/comm",delay,path) )
-		return;
-
-	checkCloseOnTimeout(0);
-	sv1log("delaying on communication error (%d)\n",delay);
-	ProcTitle(Conn,"(error:%d)%s://%s/",delay,DST_PROTO,DST_HOST);
-	delayClose(FromC,delay);
-	File_touch(path,time(0));
-*/
 }
 void delayUnknown(Connection *Conn,int self,PCStr(req))
 {	int delay;
