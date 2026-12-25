@@ -24,9 +24,9 @@ History:
 /*
 void xferlog(PVStr(log),int start,PCStr(chost),int size,PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser))
 */
-void xferlog(PVStr(log),int start,PCStr(chost),FileSize rest,FileSize size,PCStr(md5),PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser))
+void xferlog(PVStr(log),time_t start,PCStr(chost),FileSize rest,FileSize size,PCStr(md5),PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser))
 {	CStr(date,1024);
-	int now,etime;
+	int etime; time_t now;
 	const char *action;
 	const char *service;
 	CStr(xpath,1024);

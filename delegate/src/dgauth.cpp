@@ -75,7 +75,7 @@ static void dumpCKeyKeyX(PCStr(opts),PCStr(param),PCStr(path),PVStr(skey),int pr
 {	CStr(dir,1024);
 	const char *dp;
 	CStr(date,64);
-	int now;
+	time_t now;
 	CStr(cwd,1024);
 
 	lineScan(path,dir);
@@ -773,7 +773,7 @@ void showPass(Connection *Conn,FILE *out,PCStr(tmp),int com,PCStr(host),PCStr(us
 	fprintf(out,"Password: %s [%s]\n",epass,spass);
 }
 
-static int clockencdec(int enc,int clock)
+static time_t clockencdec(int enc,time_t clock)
 {	int crc,xclock;
 
 	return clock;
@@ -789,20 +789,21 @@ static int clockencdec(int enc,int clock)
 }
 
 void NonceKey(PVStr(key));
-void genNonce(Connection *Conn,PCStr(uri),PVStr(nonce),int clock)
+void genNonce(Connection *Conn,PCStr(uri),PVStr(nonce),time_t clock)
 {	CStr(key,64);
 	CStr(eclocks,64);
 	CStr(nonce1,64);
 	CStr(nonce2,64);
 	CStr(nonce3,64);
 	const char *dp;
-	int eclock,crc;
+	time_t eclock;
+	int crc;
 
 	NonceKey(AVStr(key));
-	sprintf(nonce1,"%x:%s",clock,key);
+	sprintf(nonce1,"%llx:%s",(long long)clock,key);
 	toMD5(nonce1,nonce2);
 	eclock = clockencdec(1,clock);
-	sprintf(eclocks,"%x",eclock);
+	sprintf(eclocks,"%llx",(long long)eclock);
 	crc = strCRC8(0,eclocks,strlen(eclocks));
 	strreverse(eclocks);
 	sprintf(nonce3,"%x.%s.%s",crc,eclocks,nonce2);
@@ -810,8 +811,8 @@ void genNonce(Connection *Conn,PCStr(uri),PVStr(nonce),int clock)
 	if( dp = strpbrk(nonce,"\r\n") )
 		truncVStr(dp);
 }
-static int scanNonceDate(PCStr(qnonce))
-{	int nlen,xcrc,crc,xclock;
+static time_t scanNonceDate(PCStr(qnonce))
+{	int nlen,xcrc,crc; time_t xclock;
 	CStr(dqnonce,64);
 	CStr(eclocks,64);
 
@@ -832,7 +833,7 @@ static int scanNonceDate(PCStr(qnonce))
 		return -1;
 	}
 	xclock = 0;
-	sscanf(eclocks,"%x",&xclock);
+	sscanf(eclocks,"%lx",&xclock);
 	return xclock;
 }
 
@@ -985,7 +986,7 @@ int UpdateSession(AuthInfo *ident,int expire);
 */
 int UpdateSession(Connection *Conn,AuthInfo *ident,int expire);
 int HTTP_authorize_Digest(Connection *Conn,AuthInfo *ident,PCStr(dom),PCStr(user),PCStr(dpass),PVStr(serv),int port)
-{	int sock,xclock,clock,now,age,plen,rcode;
+{	int sock,age,plen,rcode; time_t xclock,clock,now;
 	FILE *tsfs;
 	CStr(spass,128);
 	CStr(nonce,64);
@@ -1028,7 +1029,7 @@ int HTTP_authorize_Digest(Connection *Conn,AuthInfo *ident,PCStr(dom),PCStr(user
 
 	clock = clockencdec(0,xclock);
 	now = time(0);
-	age = now - clock;
+	age = ll2i(now - clock);
 
 	genNonce(Conn,uri,AVStr(nonce),clock);
 	if( strcmp(qnonce,nonce) != 0 ){
@@ -1647,7 +1648,7 @@ fprintf(stderr,"#### GET OPAQ %s %s\n",opqs,opaque);
 	Op->o_realmCRC = realmcrc;
 	if( Op->o_pid == 0 || Op->o_start == 0 ){
 		Op->o_pid = serverPid();
-		Op->o_start = time(0);
+		Op->o_start = (unsigned int)time(0);
 		Op->o_serno = CHILD_SERNO;
 		o_serno_multi(Op) = CHILD_SERNO_MULTI;
 		o_reqserno(Op) = RequestSerno;
@@ -1674,7 +1675,7 @@ int UpdateSession(AuthInfo *ident,int expire){
 	const char *realm = ident->i_realm;
 	int olen;
 	CStr(key,64);
-	int now;
+	time_t now;
 	int age;
 	int realmCRC;
 
@@ -1685,18 +1686,18 @@ int UpdateSession(AuthInfo *ident,int expire){
 		now = time(0);
 		realmCRC = 0xFFFF&strCRC32(realm,strlen(realm));
 		sv1log("Session: age=%d/%d cnt=%d pid=%d.%d %X/%X\n",
-			now-Op->o_start,expire,Op->o_count,Op->o_pid,Op->o_serno,
+			ll2i(now-Op->o_start),expire,Op->o_count,Op->o_pid,Op->o_serno,
 			Op->o_realmCRC,realmCRC);
 		if( expire <= 0 ){
 			return 0;
 		}
-		age = now - Op->o_start;
+		age = ll2i(now - Op->o_start);
 		if( realmCRC == Op->o_realmCRC ){
 			if( age <= expire ){
 				return 0;
 			}
 		}
-		Op->o_start = now;
+		Op->o_start = (unsigned int)now;
 		Op->o_pid = serverPid();
 		Op->o_serno = CHILD_SERNO;
 		Op->o_count += 1;

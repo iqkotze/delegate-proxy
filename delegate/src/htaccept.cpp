@@ -98,7 +98,7 @@ static int wtid;
 static void pwatch(){
 	int pi;
 	BoundPort *Bp;
-	int now;
+	time_t now;
 	int idle;
 
 	for(;;){

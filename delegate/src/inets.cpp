@@ -4898,7 +4898,7 @@ static int doWait(){
 	return 1;
 }
 static void waitResolver(PCStr(resl)){
-	int start;
+	time_t start;
 	int retry;
 	int exp;
 
@@ -4960,7 +4960,7 @@ static struct hostent *getMyHostname(PVStr(myname),int nsize){
 	const char *reswait;
 	struct hostent *me = 0;
 	int retry;
-	int start;
+	time_t start;
 
 	if( me = getMyHostname1(BVStr(myname),nsize) ){
 		return me;

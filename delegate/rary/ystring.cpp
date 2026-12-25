@@ -473,7 +473,7 @@ int addCR(FILE *fp,int fd,PCStr(str)){
 void FMT_putfLog(PCStr(fmt),...){
 	IStr(msg,256);
 	refQStr(mp,msg);
-	int now;
+	time_t now;
 	int pid;
 	int upid;
 	int efd;
@@ -483,7 +483,7 @@ void FMT_putfLog(PCStr(fmt),...){
 		return;
 	}
 	now = time(0) + GmtOff();
-	mp += sputf(AVStr(mp),"%02d:%02d:%02d",(now/3600)%24,(now/60)%60,now%60);
+	mp += sputf(AVStr(mp),"%02d:%02d:%02d",ll2i((now/3600)%24),ll2i((now/60)%60),ll2i(now%60));
 	pid = getpid();
 	upid = uGetpid();
 	if( pid != upid )

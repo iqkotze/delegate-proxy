@@ -215,7 +215,7 @@ static struct {
 	relaying g_relaying;
   const	char	*g_where;
 	int	 g_nsigPipe;
-	int	 g_exiting;
+	time_t	 g_exiting;
 
   const char	*g_CacheID;
 	int	 g_gotCLX;
@@ -308,7 +308,7 @@ void exitfromXf(PCStr(wh),int isig){
 
 #define sigTERM HTTP_sigTERM
 static void sigTERM(int sig)
-{	int now;
+{	time_t now;
 
 	finishServYY(FL_ARG,0);
 	setgotsigTERM(sig);
@@ -327,7 +327,7 @@ static void sigTERM(int sig)
 	signal(sig,sigTERM);
 	now = time(0);
 	if( exiting ){
-		sv1log("#### duplicate sigTERM in %d seconds\n",now-exiting);
+		sv1log("#### duplicate sigTERM in %d seconds\n",ll2i(now-exiting));
 		if( exiting && now-exiting < 10 )
 			return;
 		else	_Finish(0);
@@ -1046,7 +1046,7 @@ typedef struct {
 } TransCode;
 
 typedef struct {
-	int	d_start;
+	time_t	d_start;
 	MStr(	d_cpath,URLSZ);
 	FILE *d_fp;
 	int	d_ready;
@@ -2260,7 +2260,7 @@ static int getDGC_ROUTE(Connection *Conn,PVStr(req)){
 	return 1;
 }
 static int putDGC_ROUTE(Connection *Conn,FILE *tc){
-	int exp;
+	time_t exp;
 	CStr(ex,128);
 	CStr(cookie,128);
 	CStr(pn,64);
@@ -7545,7 +7545,7 @@ static int relayRequestBodyX(Connection *Conn,FILE *tc,FILE *fc,FILE *ts,FILE *f
 	defQStr(bbuff); /*alloc*/
 	defQStr(hbuff);
 	int nready;
-	int start,lastflush,now;
+	time_t start,lastflush,now;
 	int buffered;
 	int senthead = 0;
 	int mountbody = 0;
@@ -7563,7 +7563,7 @@ static int relayRequestBodyX(Connection *Conn,FILE *tc,FILE *fc,FILE *ts,FILE *f
 	fwrite((char*)bbuff,1,bn,ts); \
 	free((char*)bbuff); \
 	now = time(0); \
-	sv1log("#### [%s] detach reqBuff: (%lldB/%lldB) / (%ds/%ds)\n",why,bn,bleng,now-lastflush,now-start); \
+	sv1log("#### [%s] detach reqBuff: (%lldB/%lldB) / (%ds/%ds)\n",why,bn,bleng,ll2i(now-lastflush),ll2i(now-start)); \
  }
 
 	hbuff = 0;
@@ -12897,9 +12897,9 @@ void service_httpY(Connection *Conn,HTTP_env *httpEnvp)
 	vfuncp osigint = NULL;
 	vfuncp osigterm = NULL;
 	vfuncp osigpipe = NULL;
-	int keepAlive,clntKeepAlive,Serno,tm0;
+	int keepAlive,clntKeepAlive,Serno; time_t tm0;
 	int nka;
-	int timeout,timeout1,timeout2,rtimeout,ptimeout,nready,till;
+	int timeout,timeout1,timeout2,rtimeout,ptimeout,nready; time_t till;
 	double Start = Time();
 	int linger = lSINGLEP()?SINGLEP_LINGER:DELEGATE_LINGER;
 	const char *FTOCL;
@@ -13123,7 +13123,7 @@ http_log(Conn,CLNT_PROTO,"",0,"",500,"",-1,0,Time()-Start,0.0);
 
 			if( nready == 0 && 0 < timeout2 ){
 				ProcTitle(Conn,"(HTTP:keep-alive=%02d:%02d)",
-					(till%3600)/60,till%60);
+					ll2i((till%3600)/60),ll2i(till%60));
 
 				/* close ServPort not to block other clients
 				 */
@@ -13141,7 +13141,7 @@ http_log(Conn,CLNT_PROTO,"",0,"",500,"",-1,0,Time()-Start,0.0);
 				break;
 			}
 			if( nready == 0 ){
-				clntClose(Conn,"t:timeout: %d",time(0)-tm0);
+				clntClose(Conn,"t:timeout: %d",ll2i(time(0)-tm0));
 
 				/* to finish FCL=sslway filter */
 				if( Conn->xf_filters & XF_FCL )

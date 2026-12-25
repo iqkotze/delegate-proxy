@@ -56,7 +56,7 @@ int enterCSC_tid;
 typedef struct {
 	int	t_id;
 	int	t_tgid;
-	int	t_time; /* the time of the last status change */
+	time_t	t_time; /* the time of the last status change */
 	short	t_busy;
 	short	t_L;
     const char *t_F;

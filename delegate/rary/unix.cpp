@@ -560,7 +560,7 @@ int FMT_porting_dbg(PCStr(fmt),...)
 {	CStr(buf,4096);
 	int logfd;
 	struct timeval tv;
-	int now;
+	time_t now;
 	int nowu;
 	int hour;
 	IStr(ptid,64);
@@ -588,7 +588,7 @@ int FMT_porting_dbg(PCStr(fmt),...)
 		sprintf(ptid,"%4d.%X",getmtpid(),getthreadid());
 	else	sprintf(ptid,"%4d",getmtpid());
 	sprintf(buf,"(%s) %02d:%02d:%02d.%03d [%s] ",
-		SYST,hour,(now%3600)/60,now%60,nowu/1000,ptid);
+		SYST,hour,ll2i((now%3600)/60),ll2i(now%60),nowu/1000,ptid);
 	Xsprintf(TVStr(buf),fmt,VA16);
 	strcat(buf,"\n");
 

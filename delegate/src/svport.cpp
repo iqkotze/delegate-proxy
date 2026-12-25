@@ -60,7 +60,7 @@ typedef struct {
 typedef struct {
 	int    pid;
 	int    ppid;
-	int    time;
+	time_t    time;
 } CloseOnTime;
 
 typedef struct {
@@ -1065,9 +1065,9 @@ static int _checkCloseOnTimeout(int checktime)
 		return 0;
 
 	closeServPorts();
-	sv1log("ClosedOnTimeout(%d): time=%d/%d ppid=%d/%d pid=%d/%d\n",
+	sv1log("ClosedOnTimeout(%d): time=%lld/%lld ppid=%d/%d pid=%d/%d\n",
 		checktime,
-		itime(0),cot.time,
+		(long long)time(0),(long long)cot.time,
 		getppid(),cot.ppid,
 		getpid(),cot.pid);
 
@@ -1689,7 +1689,7 @@ void getClientAddrId(Connection *Conn,PVStr(saddr),PVStr(sid)){
 	const unsigned char *ua;
 	CStr(cla,4);
 	int cra;
-	int now;
+	time_t now;
 	int clock;
 	CStr(bcl,16);
 	CStr(scl,16);

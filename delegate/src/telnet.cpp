@@ -218,7 +218,7 @@ static int withTM(int sock){
 static int Read(PCStr(what),int sock,int dst,PVStr(buf),int fsbsize,int timeout)
 {	int cnt,rcc,ci,cj;
 	const char *sdir;
-	int start,nready;
+	int nready; time_t start;
 
 	rcc = 0;
 	start = time(0);

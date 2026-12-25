@@ -58,7 +58,7 @@ typedef struct agent {
 	int	a_puase;
 	int	a_nselector;
 
-	int	a_itime;
+	time_t	a_itime;
 	char   *a_ibuff;
 	int	a_isize;
   const	char   *a_itop;
@@ -244,7 +244,7 @@ static void putStat(Agent *ap)
 	Agent *ap1;
 	Selector *sp;
 	Receiver *rp;
-	int now;
+	time_t now;
 	CStr(idle,32);
 
 	sprintf(msg,"Teleport/%s Server by <ysato@etl.go.jp>\r\n",TELEPORT_VER);
@@ -265,7 +265,7 @@ static void putStat(Agent *ap)
 			ap1->a_ipno, ap1->a_srcport);
 
 		if( ap1->a_itime )
-			sprintf(idle,"%d",now - ap1->a_itime);
+			sprintf(idle,"%d",ll2i(now - ap1->a_itime));
 		else	sprintf(idle,"-");
 
 		sprintf(msg,"  %02d#%02d %-30s %8d %6d %8d %6d %6s\r\n",

@@ -135,6 +135,7 @@ History:
 #include <stdio.h>
 #include <stdlib.h>
 */
+#include <limits>
 #include "ystring.h"
 #include <ctype.h>
 time_t toclockLocal(int y,int m,int d,int H,int M,int S);
@@ -166,7 +167,7 @@ static struct {
 	{ "HOUR", 0, 23 },
 	{ "MDAY", 1, 31 },
 	{ "MON",  1, 12 },
-	{ "YEAR", 0, 128},
+	{ "YEAR", 0, 253},
 	{ "WDAY", 0,  6 },
 };
 
@@ -198,7 +199,7 @@ typedef struct {
 	int	c_prevcode;	/* previous exit code from the actiion */
 	int	c_relative;	/* relative to the previous activation */
 	int	c_mintime;	/* the mininum synthesizable time */
-	int	c_maxtime;	/* the maximum synthesizable time */
+	time_t	c_maxtime;	/* the maximum synthesizable time */
   const	char   *c_event;
   const	char   *c_condition;
   const	char   *c_action;	/* what to do */
@@ -210,7 +211,7 @@ typedef struct {
        CronEnt *st_cronvec;
 	int	st_cronmax;
 	int	st_numcron;
-	int	st_nexttime;
+	time_t	st_nexttime;
 } CronTab;
 
 #define	CRONTAB	Cron->st_cronvec
@@ -374,7 +375,7 @@ static void scan_timeform1(CronTab *Cron,PCStr(cronspec),PVStr(cronspecc))
 		strcpy(sp,action);
 	else	XsetVStrEnd(AVStr(sp),0);
 }
-static int lasttime(CronEnt *cep);
+static time_t lasttime(CronEnt *cep);
 int sched_append(CronTab *Cron,PCStr(cronspec))
 {	const char *tf[TUNITS];	/**//* time format vector */
 	const char *action;
@@ -430,12 +431,12 @@ int sched_append(CronTab *Cron,PCStr(cronspec))
  *	LASTTIME(timeformat)
  *	The lasttime which can be produced by the given time-format.
  */
-static int lasttime(CronEnt *cep)
+static time_t lasttime(CronEnt *cep)
 {	int ti,tj;
 	int max;
 	int tv[TUNITS];
 	int tu;
-	int last;
+	time_t last;
 
 	for( ti = CSEC; ti <= YEAR; ti++ ){
 		max = turange[ti].ut_min;
@@ -597,7 +598,7 @@ static void calc1(int ti,CronEnt *cep,int bt[],int ot[],int it[],int carry[])
 
 #define TMFMT	"%w/%Y:%m:%d:%H:%M:%S"
 
-static int calc_nexttime(CronEnt *cep,long now,long prev)
+static time_t calc_nexttime(CronEnt *cep,long now,long prev)
 {	int *ft;   /* literal/template time (with translation instructions) */
 	int bt[TUNITS];/* base time value (current time from "now") */
 	int ot[TUNITS];/* output (result) time value */
@@ -610,7 +611,7 @@ static int calc_nexttime(CronEnt *cep,long now,long prev)
 	if( (last = cep->c_maxtime) < now ){
 		CStr(ltime,64);
 		StrftimeLocal(AVStr(ltime),sizeof(ltime),TMFMT,last,0);
- syslog_ERROR("SCHED exceed the last time %s %d < %d\n",ltime,ll2i(last),ll2i(now));
+ syslog_ERROR("SCHED exceed the last time %s %lld < %lld\n",ltime,(long long)last,(long long)now);
 		return 0;
 	}
 
@@ -641,7 +642,7 @@ static int calc_nexttime(CronEnt *cep,long now,long prev)
 			ot[HOUR],ot[MiN],ot[SEC]);
 
 	if( next == prev ){
- syslog_DEBUG("SCHED search T in %d <= T\n",ll2i(next));
+ syslog_DEBUG("SCHED search T in %lld <= T\n",(long long)next);
 		if( CFMT(SEC,0) == TMU_EVERY )
 			next++;
 		else	return calc_nexttime(cep,next+1,next+1);
@@ -659,13 +660,13 @@ static int calc_nexttime(CronEnt *cep,long now,long prev)
 	 sprintf(btime,"%02d/%03d:%02d:%02d:%02d:%02d:%02d",
 		bt[WDAY],bt[YEAR],bt[MON],bt[MDAY],bt[HOUR],bt[MiN],bt[SEC]);
 	 StrftimeLocal(AVStr(ntime),sizeof(ntime),TMFMT,next,0);
- syslog_DEBUG("SCHED %s : %s -> %s = %d \"%s\"\n",
- btime,cep->c_timespec,ntime,ll2i(next),cep->c_action);
+ syslog_DEBUG("SCHED %s : %s -> %s = %lld \"%s\"\n",
+ btime,cep->c_timespec,ntime,(long long)next,cep->c_action);
  }
 	return cep->c_nexttime;
 }
 
-#define FARFUTURE	(((unsigned int)(-1))>>1)
+static constexpr time_t FARFUTURE = std::numeric_limits<time_t>::max();
 
 /*
  *	SCHED_EVAL(cron,now,callback,arg)
@@ -675,11 +676,11 @@ static int calc_nexttime(CronEnt *cep,long now,long prev)
  *	Now is not necessary the real time.
  *
  */
-int sched_eval(CronTab *Cron,long now,iFUNCP callback,void *arg)
-{	int ci,next,nx1;
+time_t sched_eval(CronTab *Cron,time_t now,iFUNCP callback,void *arg)
+{	int ci; time_t next,nx1;
 	CronEnt *cep;
 	int xcode;
-	int start;
+	time_t start;
 
 	if( Cron == NULL )
 		return -1;

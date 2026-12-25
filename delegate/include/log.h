@@ -12,7 +12,7 @@ typedef struct {
 
 typedef struct {
 	int	ac_acrc;
-	int	ac_time;
+	time_t	ac_time;
 	int	ac_count;
 	int	ac_code;
 } TmpAcl;
@@ -34,8 +34,8 @@ typedef struct {
 	int	rs_vsaddr[32]; /* enough for IPv6 addr. */
 	int	rs_req ; /* sent req. */
 	int	rs_resp; /* got resp. */
-	int	rs_reqlast;
-	int	rs_resplast;
+	time_t	rs_reqlast;
+	time_t	rs_resplast;
 	int	rs_hit;
 	int	rs_miss;
 	double	rs_time;
@@ -51,7 +51,7 @@ typedef struct {
 		lc_RAND_TRACE:1,
 		lc_LOG_GENERIC:1,
 		lc_resvb:29;
-	int	lc_putUDPlog;
+	time_t	lc_putUDPlog;
 	int	lc_UDPsockfd[2];
 	int	lc_UDPsockfh[2]; /* for Win */
 	int	lc_LOG_recvTid;
@@ -562,7 +562,7 @@ typedef struct _Logfile {
 	int	 l_dolock;	/* do lock */
 	int	 l_lockfd;	/* extra lock file */
   const	char	*l_lkpath;
-	int	 l_until;
+	time_t	 l_until;
 	defQStr(l_buff);
 	int	 l_size;
 	int	 l_leng;

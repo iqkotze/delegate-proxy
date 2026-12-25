@@ -446,7 +446,7 @@ static int do_accept(PCStr(lport),PCStr(opts),int shared,int priobase,int fromC,
 	int fi,fdv[32],rfv[32],nready;
 	int svsock;
 	int priority,timeout;
-	int start;
+	time_t start;
 
 	clsock = -1;
 	if( SvSockN < 1 ){

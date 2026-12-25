@@ -413,7 +413,7 @@ int url_permitted(PCStr(url)){
 }
 
 typedef struct {
-	int	ac_time;
+	time_t	ac_time;
 	int	ac_stat;
 	int	ac_addr;
 	short	ac_port;
@@ -425,7 +425,7 @@ static int accn;
 void addAccHist(Connection *Conn,int stat){
 	int acci;
 	AccHist *ap = 0;
-	int now;
+	time_t now;
 
 	if( !lACCLOG() )
 		return;
@@ -598,7 +598,7 @@ int DELAY_OVERLOOK = 5;
 int server_open_localhost(PCStr(what),PVStr(path),int nlisten);
 static void delayClose(PVStr(path),int clsock,int delay)
 {	CStr(buf,1024);
-	int start;
+	time_t start;
 	int wsock;
 	int fc,fv[2],rfv[2],nready;
 	int ssec;

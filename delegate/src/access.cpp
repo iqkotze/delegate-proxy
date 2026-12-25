@@ -35,6 +35,7 @@ History:
 #include <stdlib.h>
 #include <ctype.h>
 #include <errno.h>
+#include <limits>
 #include "ystring.h"
 #include "hostlist.h"
 #include "vaddr.h"
@@ -1159,7 +1160,7 @@ int CTX_auth_cache(Connection *ctx,int store,int expire,PCStr(proto),PCStr(user)
 	CStr(hostb,128);
 	const char *dp;
 	CStr(lapath,1024);
-	int authtime;
+	time_t authtime;
 	Connection *Conn = ctx;
 
 	if( strchr(host,'/') ){
@@ -1197,15 +1198,15 @@ int CTX_auth_cache(Connection *ctx,int store,int expire,PCStr(proto),PCStr(user)
 			Fgets(AVStr(authed),sizeof(authed),afp);
 			off = ftell(afp);
 			Fgets(AVStr(authed),sizeof(authed),afp);
-			sscanf(authed,"Auth-Time: %d",&authtime);
+			sscanf(authed,"Auth-Time: %ld",&authtime);
 			age = time(0) - authtime;
 
 			sv1log("---- Auth-Age:%d/%d cacheAge=%d [%s]\n",
 				age,AuthTimeout(Conn),ll2i(time(0)-mtime),user);
 			if( AuthTimeout(Conn) < age ){
 				fseek(afp,off,0);
-				fprintf(afp,"Auth-Time: %d %d\n",itime(0),
-					authtime);
+				fprintf(afp,"Auth-Time: %lld %lld\n",(long long)time(0),
+					(long long)authtime);
 				fclose(afp);
 				set_utimes(apath,-1,mtime); /* restore mtime */
 				ClientAuth.i_error |= AUTH_ESTALE;
@@ -1217,7 +1218,7 @@ int CTX_auth_cache(Connection *ctx,int store,int expire,PCStr(proto),PCStr(user)
 	if( store ){
 		if( afp = dirfopen("AUTH",AVStr(apath),"w") ){
 			fprintf(afp,"%s\n",pw_md5);
-			fprintf(afp,"Auth-Time: %d\n",authtime);
+			fprintf(afp,"Auth-Time: %lld\n",(long long)authtime);
 			fclose(afp);
 			return 0;
 		}else	return -1;
@@ -3238,8 +3239,8 @@ int dumpAuthMan(FILE *out){
 	for( ai = 0; ai < elnumof(TmpACL); ai++ ){
 		Ta = &TmpACL[ai];
 		if( Ta->ac_acrc ){
-			fprintf(out,"Auth-Man: %X %X %X %X\r\n",
-				Ta->ac_acrc,Ta->ac_time,
+			fprintf(out,"Auth-Man: %X %llX %X %X\r\n",
+				Ta->ac_acrc,(long long)Ta->ac_time,
 				Ta->ac_code,Ta->ac_count
 			);
 		}
@@ -3258,7 +3259,7 @@ int loadAuthMan(FILE *in){
 		if( fgets(line,sizeof(line),in) == NULL ){
 			break;
 		}
-		sn = sscanf(line,"Auth-Man: %X %X %X %X\r\n",
+		sn = sscanf(line,"Auth-Man: %X %lX %X %X\r\n",
 			&ta.ac_acrc,&ta.ac_time,
 			&ta.ac_code,&ta.ac_count
 		);
@@ -3337,13 +3338,13 @@ int authOnMemory(int *acc,int *rej){
 int authenticate_by_man(Connection *Conn,PVStr(comment),PCStr(user),PCStr(pass),PCStr(path),AuthInfo *ident){
 	IStr(acdc,LINESIZE);
 	int crc;
-	int now;
+	time_t now;
 	int ai;
 	TmpAcl OTa;
 	TmpAcl *Ta;
 	TmpAcl *TaN = 0;
 	TmpAcl *TaO = 0; /* oldest entry */
-	int oldest = 0x7FFFFFFF;
+	time_t oldest = std::numeric_limits<time_t>::max();
 	IStr(date,WORDSIZE);
 	IStr(mssg,LINESIZE);
 	IStr(line,WORDSIZE);
@@ -3386,7 +3387,7 @@ int authenticate_by_man(Connection *Conn,PVStr(comment),PCStr(user),PCStr(pass),
 				*/
 				if( (suppressManAuthExpire & 1)
 				 || now <= Ta->ac_time+expire ){
-		sprintf(comment,"%d seconds remains",Ta->ac_time+expire-now);
+		sprintf(comment,"%d seconds remains",ll2i(Ta->ac_time+expire-now));
 					sv1log("-- auth_by_man OK cached\n");
 					Ta->ac_time = now;
 					return Ta->ac_code;
@@ -3397,7 +3398,7 @@ int authenticate_by_man(Connection *Conn,PVStr(comment),PCStr(user),PCStr(pass),
 				 || 2 < Ta->ac_count && now <= Ta->ac_time+30
 				){
 		sv1log("-- auth_by_man NG cached (%ds #%d) code=%d\n",
-		now-Ta->ac_time,Ta->ac_count,Ta->ac_code);
+		ll2i(now-Ta->ac_time),Ta->ac_count,Ta->ac_code);
 					if( Ta->ac_code == -99 ){
 						/* incomplete */
 						break;
@@ -3429,7 +3430,7 @@ int authenticate_by_man(Connection *Conn,PVStr(comment),PCStr(user),PCStr(pass),
 	}
 	if( TaN == 0 && TaO != 0 ){
 		sv1log("-- auth_by_man pushed out %d %d %d\n",
-			now-TaO->ac_time,TaO->ac_code,TaO->ac_count);
+			ll2i(now-TaO->ac_time),TaO->ac_code,TaO->ac_count);
 		TaN = TaO;
 	}
 	if( TaN ){

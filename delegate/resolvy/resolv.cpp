@@ -35,7 +35,7 @@ int DNS_dbgvul = 0;
 int DNS_svtcp = 0;
 int DNS_cltcp = 0;
 
-static int Start;
+static time_t Start;
 static int Nsearch;
 static int Nrecv;
 static int Qlen;
@@ -859,9 +859,9 @@ void dumpns(PCStr(wh)){
 			break;
 		}
 		ns1 = (VSAddr*)rs->rs_vsaddr;
-		syslog_ERROR("##NS %s [%d] %s:%d Q%d-R%d (%u - %u)\n",wh,nsi,
+		syslog_ERROR("##NS %s [%d] %s:%d Q%d-R%d (%lld - %lld)\n",wh,nsi,
 			VSA_ntoa(ns1),VSA_port(ns1),rs->rs_req,rs->rs_resp,
-			rs->rs_reqlast,rs->rs_resplast
+			(long long)rs->rs_reqlast,(long long)rs->rs_resplast
 		);
 	}
 }
@@ -1206,7 +1206,7 @@ int getRRbynameaddr(int timeout,PCStr(ns0),PCStr(name),int qtype,int rrc,char *r
 	CStr(qbuf,MAXRSIZ);
 	refQStr(qp,qbuf);
 	int qlen;
-	int start;
+	time_t start;
 	int mysock1;
 	int timeout1;
 	int fds[MAX_NS_PARA+1];
@@ -1523,7 +1523,7 @@ int gethostbynameaddr_dns(PCStr(ns),PCStr(name),int qtype,int rrc,char *rrv[],PV
 	CStr(dname,512);
 	CStr(CNAME,512);
 	refQStr(rrp,rrb);
-	int start;
+	time_t start;
 	int timeout;
 	int type;
 	int mx,nmx,mxi,rmx;

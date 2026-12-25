@@ -528,7 +528,7 @@ FILE *TMPFILEXX(PCStr(what),xPVStr(path))
 	CStr(buff,1024);
 	FILE *fp;
 	int seq;
-	int now;
+	time_t now;
 	int pid;
 	_heapLock lock;
 
@@ -549,7 +549,7 @@ FILE *TMPFILEXX(PCStr(what),xPVStr(path))
 	now = time(NULL);
 	heapLock(FL_ARG,lock);
 	seq = ++_TMPSEQ;
-	sprintf(path,"%s/dg%d.%06d.%d",tmpdir,pid,seq,now);
+	sprintf(path,"%s/dg%d.%06d.%lld",tmpdir,pid,seq,(long long)now);
 	errno = 0;
 	fp = fopentmpfileShared(fullPath(path,AVStr(buff)),path==pathb);
 	heapUnLock(FL_ARG,lock);

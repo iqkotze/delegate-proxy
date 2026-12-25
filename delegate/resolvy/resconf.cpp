@@ -1055,7 +1055,7 @@ void RES_init()
 
 iFUNCP RES_debugprinter;
 int FMT_res_debug(int flag,PCStr(fmt),...)
-{	int now;
+{	time_t now;
 	VARGS(14,fmt);
 
 	if( flag == DBG_FORCE || _RES.options & RES_DEBUG && DNS_debug & flag ){
@@ -1063,7 +1063,7 @@ int FMT_res_debug(int flag,PCStr(fmt),...)
 		if( RES_debugprinter )
 			(*RES_debugprinter)(fmt,VA14);
 		else{
-			fprintf(stderr,"%02d:%02d ",(now%3600)/60,now%60);
+			fprintf(stderr,"%02d:%02d ",ll2i((now%3600)/60),ll2i(now%60));
 			fprintf(stderr,fmt,VA14);
 		}
 		return 1;

@@ -33,7 +33,7 @@ History:
 void setIsFunc(DGC*Conn,int fc);
 void DELEGATE_config(DGC*Conn,int csock);
 void DELEGATE_ScanGlobal(DGC*Conn,PCStr(proto));
-FILE *openLogFile(int now);
+FILE *openLogFile(time_t now);
 int ServSock();
 
 typedef int mainFunc(int ac,const char *av[]);

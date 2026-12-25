@@ -59,7 +59,7 @@ void notify_ADMINX(Connection *xConn,PCStr(admin),PCStr(what),PCStr(body))
 	CStr(load,128);
 	CStr(cwd,1024);
 	CStr(uname,128);
-	int now;
+	time_t now;
 	const char *bugbox = "bugs@delegate.org";
 	CStr(msgid,1024);
 	CStr(buf,1024);

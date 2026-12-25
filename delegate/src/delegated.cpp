@@ -134,7 +134,7 @@ typedef struct {
 	Proc   *me_StickyProcs;
 	int	me_StickyActive;
 	int	me_StickyReport[2];
-	int	me_StickyLastAccept;
+	time_t	me_StickyLastAccept;
 	int	me_StickyNaccepted;
 	int	me_StickyNscreened;
 	int	me_StickyDone;
@@ -165,7 +165,7 @@ typedef struct {
 	Efd    *me_clientSocks;
 	int	me_ACC_NONE_TIMEOUT;
 	int	me_lockedoutN;
-	int	me_lockedoutT;
+	time_t	me_lockedoutT;
 	int	me_lastserveN;
 	int	me_lastscreenN;
 	int	me_lastdoneN;
@@ -196,7 +196,7 @@ typedef struct {
 	int	me_StickyNserved;
 	int	me_MainNserved;
 	int	me_MainNaccepted;
-	int	me_MainLastAccept;
+	time_t	me_MainLastAccept;
 	int	me_terminating;
 } MainEnv;
 
@@ -404,7 +404,7 @@ extern char DGAUTHadmdom[];
 static struct {
 	char	*c_salt;
 	int	 c_len;
-	int	 c_time;
+	time_t	 c_time;
 } creySalt;
 int findPass(PCStr(proto),PCStr(user),PVStr(pass));
 int getCreySalt(PVStr(str)){
@@ -6532,7 +6532,7 @@ static void _main(int ac,const char *av[])
 	int issockmux;
 	int istunnel1;
 	int cnt;
-	int restart;
+	time_t restart;
 	int reinit = 0;
 	int IamServer;
 	int ai;
@@ -7367,7 +7367,7 @@ if( streq(proto,"teleport") ) isteleportd = 1;
 		reinit = 0;
 	}
 	if( SERVER_RESTART ){
-		int now;
+		time_t now;
 		CStr(date,64);
 
 		now = time(0);
@@ -7551,7 +7551,7 @@ if( streq(proto,"teleport") ) isteleportd = 1;
 	}else
 	for(cnt = 1;;cnt++){
 		int idle,timeout,logtimeout,svsock;
-		int now,sched_next;
+		time_t now,sched_next;
 		int ndead;
 
 		if( svpid && !procIsAlive(svpid) ){
@@ -7802,7 +7802,7 @@ void PG_sigTERM(int sig){
 int PG_AcceptByMain(Connection *Conn,int timeout,int *svsockp,Efd *clSock){
 	return AcceptByMain(Conn,timeout,svsockp,clSock);
 }
-int PG_MainLastAccept(){
+time_t PG_MainLastAccept(){
 	return MainLastAccept;
 }
 void PG_EXEC_client(Connection *Conn,PCStr(path),PCStr(func),Efd *clSock){
@@ -7815,7 +7815,7 @@ void PG_initConn(Connection *Conn,int csock){
 static int timerThread(Connection *Conn){
 	int cnt;
 	int idle,timeout,logtimeout;
-	int now,sched_next;
+	time_t now,sched_next;
 
 	for( cnt = 0; ; cnt++ ){
 		if( terminating ){
@@ -8391,7 +8391,7 @@ static void breakStickies(int shlock)
 	Finish(-1);
 }
 static void locked_out(int shlock)
-{	int now,idle,nserved,ndone,reset;
+{	int idle,nserved,ndone,reset; time_t now;
 	int (*LF)(PCStr(fmt),...);
 
 	now = time(0);
@@ -8424,8 +8424,8 @@ static void locked_out(int shlock)
 
 	if( lockedoutT < StickyLastAccept ){
 		/* there were activities in Sticky since the last check */
-		sv1log("## lockedoutT:%d < StickyLastAccept:%d\n",
-			lockedoutT,StickyLastAccept);
+		sv1log("## lockedoutT:%lld < StickyLastAccept:%lld\n",
+			(long long)lockedoutT,(long long)StickyLastAccept);
 		lockedoutT = StickyLastAccept;
 	}
 
@@ -9082,9 +9082,9 @@ static int AcceptBySticky(Connection *Conn,int timeout,int shlock,int exlock,Efd
 	return clsock;
 }
 
-static int start0;
+static time_t start0;
 static int nreq;
-static void reportNserv(PCStr(stat),int start,int nreq)
+static void reportNserv(PCStr(stat),time_t start,int nreq)
 {	char nconn;
 	vfuncp osig;
 	SReport SR;
@@ -9116,7 +9116,7 @@ static void reportNserv(PCStr(stat),int start,int nreq)
 
 	/*
 	sv1log("StickyServer done [%s] %d req / %d conn / %d sec\n",
-		stat,CHILD_SERNO_MULTI+nreq,CHILD_SERNO_MULTI,time(0)-start);
+		stat,CHILD_SERNO_MULTI+nreq,CHILD_SERNO_MULTI,ll2i(time(0)-start));
 	*/
 	sv1log("StickyServer done [%s] %d req / %d+%d/%d conn / %d sec\n",
 		stat,CHILD_SERNO_MULTI+nreq,CHILD_SERNO_MULTI,
@@ -9134,7 +9134,7 @@ void stopStickyServer(PCStr(why))
 	BREAK_STICKY = SR_DETACH;
 	reportNserv(why,start0,nreq+1);
 }
-extern int in_exit;
+extern time_t in_exit;
 static void sigHUPforAbort(int sig){
 	if( numthreads() ){ /* 9.9.4 MTSS SIGHUP with multi-threads */
 		Connection *Conn = MainConn();
@@ -9323,7 +9323,7 @@ void StickyServer(Connection *Conn,Efd *clSock,int max)
 	int start0,start,now;
 	int nreq;
 	*/
-	int start,now;
+	time_t start,now;
 	int sx;
 	CStr(tmp,512);
 	const char *screen_msg;

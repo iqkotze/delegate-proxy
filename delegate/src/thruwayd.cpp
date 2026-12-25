@@ -104,7 +104,7 @@ typedef struct {
 	int	p_EOF;		/* got local EOF */
 	int	p_sentEOF;	/* local EOF is notified to the peer */
 	int	p_closing;	/* closing (OR of reasons) */
-	int	p_ctime;	/* creation time */
+	time_t	p_ctime;	/* creation time */
 	int	p_waitingQ;	/* next waiting port */
 
 	int	p_connectingR;	/* connecting at remote router */
@@ -727,7 +727,7 @@ static void del_port(int sock)
 
 	deq = deQwaiting(sock);
 	LE(LOG,"[%x] <%x>(%d) %ds %d/%di %d/%do\n",sock,
-		dp->p_portid,ALIVEPORTS-3,time(0)-dp->p_ctime,
+		dp->p_portid,ALIVEPORTS-3,ll2i(time(0)-dp->p_ctime),
 		dp->io[W_IN].p_iototal, dp->io[W_IN].p_iocount,
 		dp->io[W_OUT].p_iototal,dp->io[W_OUT].p_iocount
 		);

@@ -48,8 +48,8 @@ unsigned
 	int	ua_clsock;
 	int	ua_id;
 	int	ua_timeout;
-	int	ua_ctime;
-unsigned int	ua_mtime;
+	time_t	ua_ctime;
+	time_t	ua_mtime;
 	int	ua_upbytes;
 	int	ua_upcnt;
 	int	ua_downbytes;
@@ -88,7 +88,7 @@ static int getUAx(UDP_Assoc *uav[],UDP_Assoc *ua)
 }
 static int longestIdle(UDP_Assoc *uav[])
 {	int ai;
-	unsigned int mtime;
+	time_t mtime;
 	int mx;
 	UDP_Assoc *ua;
 
@@ -244,7 +244,7 @@ static void delUA(UDP_Assoc *uav[],int ux,PCStr(why),int squeeze)
 }
 static int killTimeouts(UDP_Assoc *uav[])
 {	int ux,uy,nkill;
-	int now;
+	time_t now;
 	UDP_Assoc *ua;
 
 	nkill = 0;
@@ -321,7 +321,7 @@ void udp_relayX(Connection *Conn,int csc,int csv[])
 	UDP_Assoc *ua;
 	UDP_Assoc *udpav[MAXASSOC*4]; /**/
 	int udpxv[MAXASSOC*4];
-	int lastrelay,idle;
+	int idle; time_t lastrelay;
 	const char *aaddr;
 	int svportmap;
 	int portnumv[64];

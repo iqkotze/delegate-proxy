@@ -66,7 +66,7 @@ int makeDistribution(Connection *Conn,FILE *cachefp,PCStr(cpath))
 
 FILE *recvDistribution(Connection *Conn,PCStr(cpath),int *updated)
 {	CStr(lpath,4096);
-	int start;
+	time_t start;
 	int sock;
 	FILE *fs;
 	CStr(stat,4096);
@@ -235,7 +235,7 @@ static void flushDistribution(Connection *Conn,FILE *cachefp,int eof)
 	short *receptors;
 	int *putoff;
 	int remain;
-	int lastput;
+	time_t lastput;
 	int idle;
 
 	receptors = Conn->ca_receptors;

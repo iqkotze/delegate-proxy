@@ -1483,7 +1483,7 @@ int mboxid(PVStr(mbox),PCStr(mailer),PVStr(muid),PVStr(date))
 	CStr(md5id,128);
 	CStr(sdate,32);
 	CStr(line,1024);
-	int now;
+	time_t now;
 	FILE *fp;
 	int exist;
 
@@ -1500,7 +1500,7 @@ int mboxid(PVStr(mbox),PCStr(mailer),PVStr(muid),PVStr(date))
 	now = time(0);
 /*StrftimeGMT(AVStr(date),ERR_sizeof(date),TIMEFORM_RFC822,now,0);*/
 	StrftimeGMT(AVStr(date),64,TIMEFORM_RFC822,now,0);
-	sprintf(src,"%d<%s>",now,Sender);
+	sprintf(src,"%lld<%s>",(long long)now,Sender);
 	toMD5(src,md5id);
 	md5id[6] = 0;
 	strtoupper(md5id,md5id);
@@ -2099,7 +2099,7 @@ static int CTX_relay_DATA(Connection *Conn,FILE *fc,FILE *tc,FILE *fs,FILE *ts,P
 
 	if( 0 < SMTP_thrudata ){
 		FILE *indata;
-		int start,till,rem;
+		int rem; time_t start,till;
 		double St,Now,Prev;
 		int lines = 0;
 

@@ -52,7 +52,7 @@ FILE *fopen_ftpcache0(Connection *Conn,int expire,PCStr(host),int port,PCStr(pat
 /*
 void ftp_xferlog(int start,PCStr(chost),int size,PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser),PCStr(cstat));
 */
-void ftp_xferlog(int start,PCStr(chost),FileSize rest,FileSize size,PCStr(md5),PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser),PCStr(cstat));
+void ftp_xferlog(time_t start,PCStr(chost),FileSize rest,FileSize size,PCStr(md5),PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser),PCStr(cstat));
 FILE *fopen_ICP(Connection *Conn,PCStr(url),FileSize *sizep,time_t *datep);
 int stat_lpr(PCStr(lphost),int lpport,PCStr(queue),PCStr(opt),PCStr(fname),PVStr(stat));
 int rmjob_lpr(Connection*Conn,PCStr(lphost),int lpport,PCStr(queue),PCStr(user),PCStr(jobname),PVStr(stat));
@@ -2472,7 +2472,7 @@ static int AsServer(Connection *Conn,FtpStat *FS,FILE *tc,FILE *fc,PCStr(com),PC
 		}
 	}else
 	if( strcasecmp(com,"RETR") == 0 ){
-		int start;
+		time_t start;
 		int leng;
 		FileSize xc;
 
@@ -5442,7 +5442,7 @@ static int relay_data(FtpStat *FS,Connection *Conn,FILE *ts,FILE *fs,FILE *tc,FI
 	int PORTforPASV   = FS->fs_PORTforPASV;
 	int PASVforPORT   = FS->fs_PASVforPORT;
 	int ssock,csock,psock,dsock;
-	int start;
+	time_t start;
 	FileSize xc;
 	CStr(path,1024);
 	CStr(cachepath,1024);
@@ -5795,7 +5795,7 @@ static int lookaside_cache(Connection *Conn,FtpStat *FS,FILE *tc,PCStr(com),PCSt
 {	CStr(path,1024);
 	CStr(cpath,1024);
 	CStr(cdate,32);
-	int found,start;
+	int found; time_t start;
 	FileSize xc;
 	FILE *cfp;
 	int cdsock;
@@ -8375,7 +8375,7 @@ FileSize FTP_datasize(PCStr(stat))
 int ftp_https_server(Connection *Conn,FtpStat *FS,FILE *ctc,FILE *cfc,int clsock,PCStr(com),PCStr(path))
 {	FILE *tc;
 	const char *dp;
-	int start,xc;
+	int xc; time_t start;
 
 	start = time(0);
 	sv1log("FTP-HTTPS[%d] %s\n",clsock,path);

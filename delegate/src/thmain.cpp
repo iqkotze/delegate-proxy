@@ -41,7 +41,7 @@ int stopSoxThread();
 
 int PG_AcceptByMain(Connection *Conn,int timeout,int *svsockp,Efd *clSock);
 int PG_terminating();
-int PG_MainLastAccept();
+time_t PG_MainLastAccept();
 void PG_incAccServed();
 void PG_sigTERM(int sig);
 void PG_EXEC_client(Connection *Conn,PCStr(path),PCStr(func),Efd *clSock);
@@ -66,9 +66,9 @@ typedef struct {
 	int	te_tid;
 	int	te_tgid;
 	int	te_cnt;
-	int	te_locking;
+	time_t	te_locking;
 	int	te_timeout;
-	int	te_now;
+	time_t	te_now;
 	int	te_nsv;
 	int	te_acc;
 	int	te_acci;
