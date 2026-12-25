@@ -1698,11 +1698,11 @@ static int service_console1(YshCtx *Ysh){
 				SortCachedHosts();
 			}
 			if( strstr(Com,"expire") || strstr(Args,"expire") ){
-				int ox = HOSTS_expired;
-				int nx = time(0);
+				time_t ox = HOSTS_expired;
+				time_t nx = time(0);
 				HOSTS_expired = nx;
-				fprintf(Tc,"-- set HOSTS_expired = %X <- %X\n",
-					nx,ox);
+				fprintf(Tc,"-- set HOSTS_expired = %llX <- %llX\n",
+					(long long)nx,(long long)ox);
 			}else
 			dumpHostCache(Tc);
 			continue;

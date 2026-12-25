@@ -30,7 +30,7 @@ History:
 typedef struct attr {
     struct attr	*a_peer;
 	int	 a_flag;
-	int	 a_date; /* cached time */
+	time_t	 a_date; /* cached time */
 	int	 a_ttl;
 	int	 a_leng;
 	char	 a_data[1];
@@ -304,7 +304,7 @@ int DNS_putattr(int nid,int flag,int ttl,PCStr(data),int leng)
 	return 1;
 }
 static int expireattr(Node *Np,int flag,int ttl){
-	int now = time(0);
+	time_t now = time(0);
 	int doexpire = 0;
 	Attr *Ap;
 
@@ -316,8 +316,8 @@ static int expireattr(Node *Np,int flag,int ttl){
 			if( Ap->a_date + Ap->a_ttl <= now
 			 || Ap->a_date + ttl <= now
 			){
-	debug(DBG_FORCE,"#### DNS expireattr %X ttl=%X+%d/%d %d\n",
-	now,Ap->a_date,Ap->a_ttl,ttl,Ap->a_date+Ap->a_ttl-now);
+	debug(DBG_FORCE,"#### DNS expireattr %llX ttl=%llX+%d/%d %d\n",
+	(long long)now,(long long)Ap->a_date,Ap->a_ttl,ttl,ll2i(Ap->a_date+Ap->a_ttl-now));
 				doexpire = 1;
 				break;
 			}

@@ -118,7 +118,7 @@ typedef struct {
   const	char	*url;
   const	char	*rurl;
 	int	 size;
-	int	 time;
+	time_t	 time;
 	char	 data[1];
 } Cache;
 
@@ -137,13 +137,13 @@ void minit_htmlgen()
 	}
 }
 
-static int putCacheX(PCStr(url),PCStr(rurl),PCStr(data),int size,int date);
+static int putCacheX(PCStr(url),PCStr(rurl),PCStr(data),int size,time_t date);
 static int putCache(PCStr(url),PCStr(rurl),PCStr(data),int size)
 {
-	int date = time(0);
+	time_t date = time(0);
 	return putCacheX(url,rurl,data,size,date);
 }
-static int putCacheX(PCStr(url),PCStr(rurl),PCStr(data),int size,int date)
+static int putCacheX(PCStr(url),PCStr(rurl),PCStr(data),int size,time_t date)
 {	Cache *cp,*ocp;
 	int cx;
 
@@ -203,13 +203,13 @@ void HTML_clearCache(PCStr(url)){
 	}
 }
 
-static int getCacheX(PCStr(url),PVStr(rurl),PVStr(data),int size,int *date,int reload);
+static int getCacheX(PCStr(url),PVStr(rurl),PVStr(data),int size,time_t *date,int reload);
 static int getCache(PCStr(url),PVStr(rurl),PVStr(data),int size,int reload)
 {
-	int date;
+	time_t date;
 	return getCacheX(url,BVStr(rurl),BVStr(data),size,&date,reload);
 }
-static int getCacheX(PCStr(url),PVStr(rurl),PVStr(data),int size,int *date,int reload)
+static int getCacheX(PCStr(url),PVStr(rurl),PVStr(data),int size,time_t *date,int reload)
 {	int cx,rcc;
 	Cache *cp;
 
@@ -261,14 +261,14 @@ int getContentCRC(Connection *Conn,FILE *mfp){
 }
 int strCRC32(PCStr(str),int len);
 int checkMD5(FILE *mfp,PCStr(url),PCStr(buf),int siz);
-	const char *getMssgX(PCStr(name),int *size,int *date);
-	int getBuiltinDataX(Connection *Conn,PCStr(what),PCStr(aurl),PVStr(buf),int size,int *date,PVStr(rurl));
+	const char *getMssgX(PCStr(name),int *size,time_t *date);
+	int getBuiltinDataX(Connection *Conn,PCStr(what),PCStr(aurl),PVStr(buf),int size,time_t *date,PVStr(rurl));
 int getBuiltinData(Connection *Conn,PCStr(what),PCStr(aurl),PVStr(buf),int size,PVStr(rurl))
 {
-	int date;
+	time_t date;
 	return getBuiltinDataX(Conn,what,aurl,BVStr(buf),size,&date,BVStr(rurl));
 }
-int getBuiltinDataX(Connection *Conn,PCStr(what),PCStr(aurl),PVStr(buf),int size,int *date,PVStr(rurl))
+int getBuiltinDataX(Connection *Conn,PCStr(what),PCStr(aurl),PVStr(buf),int size,time_t *date,PVStr(rurl))
 {	int rcc;
 	FILE *mfp;
 	CStr(murl,1024);

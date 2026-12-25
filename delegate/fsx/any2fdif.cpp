@@ -3615,7 +3615,7 @@ void scanHtml(FILE *in,FILE *tmp,PCStr(apath))
 			}
 			else
 			if( strcasecmp(nam,"Last-Modified") == 0 ){
-				int mtime = scanHTTPtime(con);
+				time_t mtime = scanHTTPtime(con);
 				if( mtime == 0 || mtime == -1 ){
 					fprintf(stderr,"Illegal Date: %s %s\n",
 						con,apath);

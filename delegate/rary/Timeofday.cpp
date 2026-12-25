@@ -41,10 +41,10 @@ static double StartTime;
 void SetStartTime(){ StartTime = Time(); }
 double GetStartTime(){ return StartTime; }
 
-int scanTime(PCStr(sdate));
+time_t scanTime(PCStr(sdate));
 int date_main(int ac,const char *av[]){
 	struct timeval tv;
-	int itime = -1;
+	time_t itime = -1;
 	int fset = 0;
 	int ai;
 	const char *a1;
@@ -62,7 +62,7 @@ int date_main(int ac,const char *av[]){
 		printf("%s\n",date);
 		StrftimeGMT(AVStr(date),sizeof(date),TIMEFORM_RFC822,itime,0);
 		printf("%s\n",date);
-		printf("%u %X\n",itime,itime);
+		printf("%lld %llX\n",(long long)itime,(long long)itime);
 	}
 	if( fset && itime != -1 ){
 		//settimeofday(&tv,NULL);

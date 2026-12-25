@@ -137,7 +137,7 @@ History:
 */
 #include "ystring.h"
 #include <ctype.h>
-int toclockLocal(int y,int m,int d,int H,int M,int S);
+time_t toclockLocal(int y,int m,int d,int H,int M,int S);
 
 int sched_DEBUG = 2;
 

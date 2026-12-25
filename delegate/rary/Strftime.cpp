@@ -20,6 +20,8 @@ History:
         940719	created
 	940727	introduced gmtoff() for portability
 //////////////////////////////////////////////////////////////////////#*/
+#include <algorithm>
+#include <chrono>
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -346,7 +348,7 @@ int wdaytoi(PCStr(wday))
 	return -1;
 }
 
-int TIME_NOW;
+time_t TIME_NOW;
 static char *lsDate(time_t clock,struct tm *tm,PVStr(lsdate))
 {	time_t now;
 
@@ -853,8 +855,8 @@ fprintf(stderr,">> MATCH [%s][%s]local=%d %d %02d:%02d:%02d\n",fmt,sp,localzone,
 */
 	return clock;
 }
-int scanTime(PCStr(stime))
-{	int itime;
+time_t scanTime(PCStr(stime))
+{	time_t itime;
 
 	if( 0 <= (itime = scanftimeY(stime,"%M")) ) return itime;
 	if( 0 <= (itime = scanftimeY(stime,"%H:%M")) ) return itime;
@@ -936,9 +938,9 @@ static time_t xTimelocal(struct tm *Tx)
 	T1 = T1 + (T1 - T2);
 	return T1;
 }
-int toclockGMT(int y,int m,int d,int H,int M,int S){
+time_t toclockGMT(int y,int m,int d,int H,int M,int S){
 	struct tm tm;
-	int clock;
+	time_t clock;
 
 	tm.tm_year = y;
 	tm.tm_mon  = m - 1;
@@ -956,9 +958,9 @@ int toclockGMT(int y,int m,int d,int H,int M,int S){
 	clock = Timegm(&tm);
 	return clock;
 }
-int toclockLocal(int y,int m,int d,int H,int M,int S)
+time_t toclockLocal(int y,int m,int d,int H,int M,int S)
 {	struct tm tm;
-	int clock;
+	time_t clock;
 
 	tm.tm_year = y;
 	tm.tm_mon  = m - 1;
@@ -1151,28 +1153,16 @@ int tmcmp(struct tm *tm1,struct tm *tm2)
 	return 0;
 }
 
-static int yday_base[] = { 0,31,59,90,120,151,181,212,243,273,304,334,1000 };
+/// Converts UTC calendar fields to a clock without the locks of timegm(), -1 if the year is out of range.
 time_t Timegm(struct tm *tm)
-{	struct tm *tm0;
-	int yoff,leapy,yday;
-	time_t clock;
-
-	yoff = tm->tm_year - 70;
-	yday = yday_base[tm->tm_mon] + (tm->tm_mday - 1);
-	if( 1 < tm->tm_mon && (yoff-2) % 4 == 0 )
-		yday += 1;
-
-	clock = (
-		 (
-		  (
-		   (
-		    ((time_t)yoff*365 + (yoff+1)/4 + yday) * 24
-		   ) + tm->tm_hour
-		  ) * 60
-		 ) + tm->tm_min
-		) * 60
-		 + tm->tm_sec;
-	return clock;
+{
+	using namespace std::chrono;
+	const long long months = (tm->tm_year + 1900LL) * 12 + tm->tm_mon;
+	if( months < 0 || 12LL*(int)year::max() <= months )
+		return -1;
+	const year_month_day first{year(months/12),month(months%12 + 1),day(1)};
+	const long long days = sys_days(first).time_since_epoch().count() + (tm->tm_mday - 1LL);
+	return ((days*24 + tm->tm_hour)*60 + tm->tm_min)*60 + tm->tm_sec;
 }
 /*
  *	convert the "tm" time as if it is a local time, then detuct
@@ -1187,40 +1177,26 @@ time_t Timelocal(struct tm *tm)
 static struct tm tmv[8];
 static int tmx;
 #undef gmtime
-static struct tm *GmtimeX(unsigned int clock){
-	int days,tdays,ydays;
-	int yday,mday = 0;
-	int yoff,mon = 0;
+/// Converts a clock to UTC calendar fields without the locks of gmtime(), clamped to the years 0 to 9999.
+static struct tm *GmtimeX(time_t clock){
+	using namespace std::chrono;
+	constexpr sys_seconds first = sys_days(year(0)/1/1);
+	constexpr sys_seconds last = sys_days(year(10000)/1/1) - seconds(1);
+	const sys_seconds now = std::clamp(sys_seconds(seconds(clock)),first,last);
+	const sys_days days = floor<std::chrono::days>(now);
+	const year_month_day ymd(days);
+	const hh_mm_ss hms(now - days);
 	struct tm *tm;
 
 	tm = &tmv[tmx++ % elnumof(tmv)];
-	tm->tm_sec = clock % 60;
-	tm->tm_min = (clock / 60) % 60;
-	tm->tm_hour = (clock / 3600) % 24;
-	days = (clock / 3600) / 24;
-	tdays = 0;
-	for( yoff = 0; yoff < 70; yoff++ ){
-		ydays = 365 + ((yoff-2) % 4 == 0);
-		if( tdays+ydays < days ){
-			tdays += ydays;
-		}else{
-			yday = days - tdays;
-			for( mon = 0; mon < 12; mon++ ){
-				if( yday < yday_base[mon+1] ){
-					mday = yday - yday_base[mon];
-					if( 1 < mon && (yoff-2)%4 == 0 )
-						mday++;
-					break;
-				}
-			}
-			break;
-		}
-	}
-	tm->tm_mon = mon;
-	tm->tm_mday = mday + 1;
-	tm->tm_year = 70+yoff;
-	tm->tm_yday = yday;
-	tm->tm_wday = (days +4 ) % 7;
+	tm->tm_sec = hms.seconds().count();
+	tm->tm_min = hms.minutes().count();
+	tm->tm_hour = hms.hours().count();
+	tm->tm_mday = (unsigned)ymd.day();
+	tm->tm_mon = (unsigned)ymd.month() - 1;
+	tm->tm_year = (int)ymd.year() - 1900;
+	tm->tm_yday = (days - sys_days(ymd.year()/1/1)).count();
+	tm->tm_wday = weekday(days).c_encoding();
 	return tm;
 }
 static struct tm *Gmtime(const time_t *clock){
@@ -1235,7 +1211,8 @@ void getTimestampY(PVStr(stime))
 	StrfTimeLocal(BVStr(stime),64,"%Y/%m/%d-%H:%M:%S%.3s",Time());
 }
 void getTimestamp(PVStr(stime))
-{	int now,usec;
+{	time_t now;
+	int usec;
 
 	now = Gettimeofday(&usec);
 	StrftimeLocal(BVStr(stime),64,"%m/%d-%H:%M:%S%.3s",now,usec);

@@ -84,7 +84,7 @@ typedef struct {
 	int	lc_res_refreshed;
 	int	lc_res_cachehit;
 	int	lc_res_time;
-	int	lc_res_expired;
+	time_t	lc_res_expired;
 	ResStat	lc_res_stats[8]; /* stats. for each DNS server */
 
 	int	lc_app_requests; /* HTTP requests */

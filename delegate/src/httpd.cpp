@@ -119,14 +119,14 @@ static void flushLinger(FILE *tc)
 }
 
 const char *getIcon(PCStr(name),int *size);
-int getBuiltinDataX(Connection *Conn,PCStr(what),PCStr(aurl),PVStr(buf),int size,int *date,PVStr(rurl));
+int getBuiltinDataX(Connection *Conn,PCStr(what),PCStr(aurl),PVStr(buf),int size,time_t *date,PVStr(rurl));
 void toMD5Y(const char *str,int len,char md5[]);
 
 static int putIcon(Connection *Conn,FILE *tc,int vno,PCStr(icon))
 {	const char *data;
 	const char *ctype;
 	int size;
-	int date = 0;
+	time_t date = 0;
 	int leng = 0;
 
 CStr(url,URLSZ);
