@@ -37,6 +37,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Code und Build-Dateien für alle Plattformen außer Linux amd64, rund 25.000 Zeilen (`feature/remove-non-linux-code`)
 
 ### Behoben
+- Kalenderrechnung mit voller gregorianischer Schaltjahrregel und 64-Bit-Zeit, in Threads keine falschen Tage mehr am 1. Januar und ab dem 29. Februar in Schaltjahren, Host-, DNS- und Seitencache rechnen mit `time_t` (#3) (`bugfix/time64`)
 - Test `Limits.MeminfoDoesNotOverflowAbove2GB` schlägt nicht mehr fehl, wenn sich der freie Speicher zwischen zwei Messungen ändert (`bugfix/limits-test-race`)
 - `ARPCONF=cache-size` setzt jetzt die Cachegröße statt der Gültigkeitsdauer (#1) (`bugfix/arpconf-cache-size`)
 - Callbacks werden mit ihrem echten Funktionstyp aufgerufen, clang-UBSan ohne Meldung, Preset `ubsan-clang` (`bugfix/callback-types`)

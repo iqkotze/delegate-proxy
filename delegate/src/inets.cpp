@@ -91,15 +91,15 @@ typedef struct {
 	int	hc_freq;
 	int	hc_predef;
 	int	hc_predefa; /* address referred in the config. parameters */
-	int	hc_mtime;
-	int	hc_atime;
+	time_t	hc_mtime;
+	time_t	hc_atime;
 	int	hc_shuffled; /* initial shuffling done */
 	int	hc_errors;
 	int	hc_slide;
 	int	hc_shifted;
  struct hostent	hc_hostent;
 	int	hc_okngcnt;
-	int	hc_conntime;
+	time_t	hc_conntime;
 } Hostent;
 
 #define NIFTO	32
@@ -1260,7 +1260,7 @@ static void freeHost(struct hostent *hp){
 	free(hp);
 }
 
-static int replaceHostCache(PCStr(name),PCStr(addr),int len,int type, int now,Hostent *Hp,struct hostent *hp)
+static int replaceHostCache(PCStr(name),PCStr(addr),int len,int type,time_t now,Hostent *Hp,struct hostent *hp)
 {	const char *hname;
 	const char *addrlistb[2]; /**/
 	const char **addrlist;
@@ -1329,7 +1329,7 @@ static int replaceHostCache(PCStr(name),PCStr(addr),int len,int type, int now,Ho
 	if( replaced ){
 		sv1log("HOSTS[%d] cache by-%s of '%s' replaced (age=%d)\n",
 			Hp->hc_index,
-			name?"name":"addr",name?name:hname,now-Hp->hc_mtime);
+			name?"name":"addr",name?name:hname,ll2i(now-Hp->hc_mtime));
 	}
 	Hp->hc_mtime = now;
 	return 1;
@@ -1430,7 +1430,7 @@ int dumpHostCache(FILE *tc){
 	IStr(hosts,1024);
 	int age;
 	int idle;
-	int now = time(0);
+	time_t now = time(0);
 
 	hn = 0;
 	for( hi = 0; hi < NHosts; hi++ ){
@@ -1465,7 +1465,7 @@ int SortCachedHosts(){
 int ExpireCachedHosts(int mexp,int iexp){
 	int ci,cj;
 	Hostent *Hp;
-	int now = time(0);
+	time_t now = time(0);
 	IStr(hosts,1024);
 	int age,idle;
 
@@ -1745,7 +1745,7 @@ static int expireUnknown(Hostent *Hp,PCStr(wh),PCStr(name)){
 	int byname = (name != 0);
 	struct hostent *hp;
 	int expired = 0;
-	int now;
+	time_t now;
 	int age;
 
 	if( Hp == 0 )
@@ -1781,7 +1781,7 @@ static int expireUnknown(Hostent *Hp,PCStr(wh),PCStr(name)){
 }
 
 static CriticalSec resCSC;
-static int findHostCacheExp(PCStr(name),PCStr(addr),int len,int type,int now,int nocache,struct hostent **hpp,Hostent **Hpp){
+static int findHostCacheExp(PCStr(name),PCStr(addr),int len,int type,time_t now,int nocache,struct hostent **hpp,Hostent **Hpp){
 	Hostent *Hp;
 	struct hostent *hp = 0;
 	int valid = 0;
@@ -1798,7 +1798,7 @@ static int findHostCacheExp(PCStr(name),PCStr(addr),int len,int type,int now,int
 	}else
 	if( HOSTS_expired && Hp->hc_mtime < HOSTS_expired ){
 		sv1log("expired HOSTS: %d %d %s\n",
-			HOSTS_expired - Hp->hc_mtime,now - Hp->hc_mtime,
+			ll2i(HOSTS_expired - Hp->hc_mtime),ll2i(now - Hp->hc_mtime),
 			hp->h_name?hp->h_name:"");
 		expired = 1;
 	}else{
@@ -1860,7 +1860,7 @@ int CachedHosts(int *siz){
 	if( siz ) *siz = NHOSTS;
 	return NHosts;
 }
-static struct hostent *gethostbyNameAddrX(int cache_only,int nocache,PCStr(name),PCStr(addr),int len,int type,int now,Hostent *Hp,struct hostent **cachedhpp);
+static struct hostent *gethostbyNameAddrX(int cache_only,int nocache,PCStr(name),PCStr(addr),int len,int type,time_t now,Hostent *Hp,struct hostent **cachedhpp);
 #define gethostbyNameAddr(co,nm,ad,ln,ty) gethostbyNameAddrY(co,nm,ad,ln,ty,0)
 static struct hostent *gethostbyNameAddrY(int cache_only,PCStr(name),PCStr(aaddr),int alen,int atype,Hostent **Hpp)
 {	struct hostent *hp;
@@ -1870,7 +1870,7 @@ static struct hostent *gethostbyNameAddrY(int cache_only,PCStr(name),PCStr(aaddr
 	int len = alen;
 	int type = atype;
 	struct hostent *cachedhp = 0;
-	int now;
+	time_t now;
 	Hostent *Hp = 0;
 	int updated;
 	double Start;
@@ -1958,7 +1958,7 @@ EXIT:
 	}
 	return hp;
 }
-static struct hostent *gethostbyNameAddrX(int cache_only,int nocache,PCStr(name),PCStr(addr),int len,int type,int now,Hostent *Hp,struct hostent **cachedhpp)
+static struct hostent *gethostbyNameAddrX(int cache_only,int nocache,PCStr(name),PCStr(addr),int len,int type,time_t now,Hostent *Hp,struct hostent **cachedhpp)
 {	struct hostent *hp;
 	struct hostent *chp;
 	struct hostent *cachedhp = 0;
@@ -2682,7 +2682,8 @@ static int sockopen1(int asock,VSAddr *sap,PCStr(what),PCStr(portname),PCStr(hos
 
 	if( lSINGLEP() )
 	if( Hp ){
-		int now,elp;
+		time_t now;
+		int elp;
 		now = time(0);
 		if( Hp->hc_okngcnt <= -5 ){
 			elp = now - Hp->hc_conntime;
@@ -5506,7 +5507,7 @@ char *getMacAddr(PCStr(ipaddr),PVStr(macaddr));
 static struct _agcache {
 	MStr(ag_md5b,16); /* MD5(addr-group|addr) */
 	MStr(ag_amac,32);
-	int	ag_ctime;
+	time_t	ag_ctime;
 	int	ag_match;
 } AGcache;
 
@@ -5639,7 +5640,7 @@ static MmcTag *getmd5Cache(int *msize){
 }
 
 static int getMMcache(const char key[16],int exp,PCStr(hostaddr),PVStr(amac),int asiz,MmcTag *mm){
-	int now = time(0);
+	time_t now = time(0);
 	int ci;
 	int atime;
 	int count;
@@ -5688,7 +5689,7 @@ static int getMMcache(const char key[16],int exp,PCStr(hostaddr),PVStr(amac),int
 	}
 	return 0;
 }
-static int putMMcache1(const char key[16],MmcTag *abuf,PCStr(hostaddr),PCStr(amac),int now,int sline){
+static int putMMcache1(const char key[16],MmcTag *abuf,PCStr(hostaddr),PCStr(amac),time_t now,int sline){
 	MmcTag mm;
 
 	bzero(&mm,sizeof(mm));
@@ -5704,7 +5705,7 @@ static int putMMcache1(const char key[16],MmcTag *abuf,PCStr(hostaddr),PCStr(ama
 	return 0;
 }
 static int putMMcache(const char key[16],int sline,PCStr(hostaddr),PCStr(amac)){
-	int now = time(0);
+	time_t now = time(0);
 	int ci;
 	int ctime;
 	unsigned int oldest = 0;
@@ -6020,7 +6021,7 @@ int addrGroup(PCStr(addrpatp),PCStr(hostname),VAddr *hostaddr){
 	IStr(path,256);
 	refQStr(pp,path);
 	int match = 0;
-	int now = time(0);
+	time_t now = time(0);
 	IStr(addrpatb,256);
 	refQStr(ap,addrpatb);
 	int alist = 0;

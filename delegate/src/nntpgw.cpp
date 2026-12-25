@@ -784,13 +784,13 @@ static int printItem(Connection *Conn,FILE *fp,PCStr(fmt),PCStr(name),PCStr(arg)
 		}else
 		if( streq(arg,"shortok") ){
 			int i;
-			int now = time(0);
+			time_t now = time(0);
 			IStr(stamp,128);
 			IStr(estamp,128);
 
 			const char *echo = getv(Fav,"echo");
 			for( i = 0; i < 120; i++ ){
-				sprintf(stamp,"%X",now-i);
+				sprintf(stamp,"%X",(unsigned int)(now-i));
 				enCreys("",MLSOLT,stamp,AVStr(estamp),sizeof(estamp));
 				ovstrcpy(estamp,estamp+2);
 				setVStrEnd(estamp,6);

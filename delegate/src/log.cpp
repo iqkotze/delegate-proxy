@@ -2579,19 +2579,19 @@ void logCSC(PCStr(wh),int force){
 
 static int infinish;
 void removeProcLog(FL_PAR);
-static int in_finish;
+static time_t in_finish;
 static int sig_in_finish;
 void fin_sigANY(int sig){
 	/* 9.9.4 MTSS to ignore signals under finish() */
 	/*
 	putfLog("SIGNAL (%d) ignored in finish()",sig);
 	*/
-	int now = time(0);
+	time_t now = time(0);
 	putfLog("SIGNAL#%d %d/%d ignored in finish()",sig,
-		sig_in_finish,now-in_finish);
+		sig_in_finish,ll2i(now-in_finish));
 	if( sig == SIGTERM || sig_in_finish || newthreads() || actthreads() ){
 		putfLog("thread-sig#%d %d/%d _exit in finish()",sig,
-			sig_in_finish,now-in_finish);
+			sig_in_finish,ll2i(now-in_finish));
 		_exit(-1);
 	}
 	sig_in_finish = sig;

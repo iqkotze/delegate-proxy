@@ -403,8 +403,11 @@ const char *getMssg(PCStr(name),int *size)
 const char *getIconX(PCStr(name),int *size,int *date){
 	return get_builtin_data(name,size,date);
 }
-const char *getMssgX(PCStr(name),int *size,int *date){
-	return getIconX(name,size,date);
+const char *getMssgX(PCStr(name),int *size,time_t *date){
+	int built = *date;
+	const char *data = getIconX(name,size,&built);
+	*date = built;
+	return data;
 }
 
 void scan_builtin_data(PCStr(name),iFUNCP func,PCStr(arg1),PCStr(arg2));

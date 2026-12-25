@@ -1414,7 +1414,7 @@ static int isRelayed(FILE *afp,PVStr(md5),int anum){
 	int off;
 	FILE *mfp;
 	FILE *nfp;
-	int now = time(0);
+	time_t now = time(0);
 	IStr(line,256);
 
 	off = ftell(afp);
@@ -1442,7 +1442,7 @@ static int isRelayed(FILE *afp,PVStr(md5),int anum){
 	if( nfp != NULL ){
 		if( !found ){
 			IStr(buf,1024);
-			sprintf(buf,"%d %d %s\r\n",anum,now,md5);
+			sprintf(buf,"%d %lld %s\r\n",anum,(long long)now,md5);
 			fprintf(nfp,"%s",buf);
 		}
 		fclose(nfp);

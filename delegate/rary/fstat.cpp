@@ -973,7 +973,7 @@ static void sort_ls(PCStr(dirpath),LsArg *lsa)
 #define O_REXP		0x40
 #define O_VBASE		0x80
 
-extern int TIME_NOW;
+extern time_t TIME_NOW;
 static int DoFileRexp;
 int pathnorm(PCStr(what),PCStr(path),PVStr(xpath));
 
