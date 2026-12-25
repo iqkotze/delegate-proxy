@@ -1,5 +1,6 @@
 #include "dg_test.hpp"
 #include <set>
+#include <utility>
 #include "dgparam.h"
 
 namespace {
@@ -68,5 +69,15 @@ TEST(Params, ConfParametersHaveSubOptions) {
 			EXPECT_LE(strlen(p->subs[i].desc), 100u) << name << "/" << p->subs[i].name;
 			EXPECT_EQ(0, strncmp(p->subs[i].example, name, strlen(name))) << name << "/" << p->subs[i].name;
 		}
+	}
+}
+
+TEST(Params, SubOptionsWithoutEffectAreGone) {
+	const std::pair<const char *, const char *> removed[] = {
+		{"DELAY", "error"}, {"ICPCONF", "nofetch"}, {"FTPCONF", "nostat"}};
+	for (const auto &[name, sub] : removed) {
+		const DgParam *p = find(name);
+		ASSERT_NE(nullptr, p) << name;
+		for (int i = 0; i < p->nsubs; i++) EXPECT_STRNE(sub, p->subs[i].name) << name;
 	}
 }

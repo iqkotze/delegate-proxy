@@ -582,7 +582,6 @@ int   source_permitted(DGCTX);
 void  scan_REJECT(DGCTX,PCStr(protolist));
 void  delayRejectX(DGCTX,int self,PCStr(proto),PCStr(host),int port,int clsock);
 void  delayUnknown(DGCTX,int self,PCStr(req));
-void  delayConnError(DGCTX,PCStr(req));
 void  delayUnknown(DGCTX,int self,PCStr(req));
 int   doNice(PCStr(what),DGCTX,int ifd,FILE *ifp,int ofd,FILE *ofp,int niced,FileSize bytes,int count,double since);
 

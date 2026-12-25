@@ -92,7 +92,6 @@ typedef struct {
 	int	fc_immportCL;	/* don't postpone PORT with the client */
 	int	fc_rawxdcSV;
 	int	fc_rawxdcCL;
-	int	fc_nostatSV;
 	int	fc_statinfo;	/* insert DeleGate status into reply text */
 	int	fc_forcexdcSV;
 	int	fc_noMLSxCL;	/* don't support MLSx */
@@ -466,9 +465,6 @@ static scanListFunc conf1(PCStr(conf))
 		FTP_FROMSERV_TIMEOUT = atoi(val);
 		FTP_FROMCLNT_TIMEOUT = atoi(val);
 	}else
-	if( strcaseeq(what,"NOSTAT") ){
-		FCF.fc_nostatSV = 1;
-	}else
 	if( strcaseeq(what,"NOMLSX") ){
 		FCF.fc_noMLSxCL = 1;
 	}else
@@ -541,7 +537,6 @@ static void init_conf()
 	if( getenv("NOPASV")    ) conf1("NOPASV");
 	if( getenv("FORCEXDC")  ) conf1("FORCEXDC");
 	if( getenv("NOXDC")     ) conf1("NOXDC");
-	if( getenv("NOSTAT")    ) conf1("NOSTAT");
 	if( getenv("LPR_NOWAIT")) conf1("LPR_NOWAIT");
 	if( getenv("FTP_ON_HTTP") ) conf1("FTP_ON_HTTP");
 }
@@ -565,7 +560,6 @@ DG_PARAM_SUB(FTPCONF, "thruesc", "thruesc[:{user|pass|path}]", "off", "Pass %XX 
 DG_PARAM_SUB(FTPCONF, "immport", "immport[:cl]", "off", "Do not postpone the PORT command with the client", "FTPCONF=immport")
 DG_PARAM_SUB(FTPCONF, "waitssl", "waitssl", "off", "Wait for SSL before returning the 150 response", "FTPCONF=waitssl")
 DG_PARAM_SUB(FTPCONF, "timeout", "timeout:seconds", "300", "Timeout in seconds for data from the server and from the client", "FTPCONF=timeout:60")
-DG_PARAM_SUB(FTPCONF, "nostat", "nostat", "off", "[ungeprüft] Sets a flag for the STAT command with servers that no code reads", "FTPCONF=nostat")
 DG_PARAM_SUB(FTPCONF, "nomlsx", "nomlsx", "off", "Do not support MLST and MLSD for clients", "FTPCONF=nomlsx")
 DG_PARAM_SUB(FTPCONF, "nullpwd", "nullpwd", "off", "Allow the response 257  to the PWD command", "FTPCONF=nullpwd")
 DG_PARAM_SUB(FTPCONF, "swmaster", "swmaster", "off", "Switch the server by user@site in the MASTER DeleGate", "FTPCONF=swmaster")

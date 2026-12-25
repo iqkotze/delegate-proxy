@@ -33,6 +33,14 @@ Acht Parameter hatten keine Wirkung, weil der Code sie nie las.
 
 `delegated` meldet sie beim Start als `Warning: unknown parameter` und läuft weiter. Konfigurationen funktionieren ohne Änderung, die Zeilen lassen sich löschen.
 
+Drei Unteroptionen hatten ebenfalls keine Wirkung und fehlen auch im Handbuch 9.9.
+
+| Unteroption | Verhalten beim Start |
+|---|---|
+| `DELAY=error` | Logzeile `ERROR: unknown DELAY`, `delegated` läuft weiter |
+| `FTPCONF=nostat`, auch als Umgebungsvariable `NOSTAT` | Logzeile `ERROR: unknown FTPCONF`, `delegated` läuft weiter. Die Umgebungsvariable wird ohne Meldung ignoriert |
+| `ICPCONF=nofetch` | `delegated` bricht mit `Unknown ICPCONF` ab, die Angabe muss aus der Konfiguration entfernt werden |
+
 ## Geänderte Standardwerte
 
 | Parameter | Original | Jetzt |

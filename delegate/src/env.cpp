@@ -517,7 +517,6 @@ extern int DELAY_REJECT_S;
 extern int DELAY_UNKNOWN_S;
 extern int DELAY_REJECT_P;
 extern int DELAY_UNKNOWN_P;
-extern int DELAY_ERROR;
 
 static scanListFunc delay1(PCStr(dspec),Connection *Conn)
 {	CStr(what,128);
@@ -532,7 +531,6 @@ static scanListFunc delay1(PCStr(dspec),Connection *Conn)
 	if( strcaseeq(what,"unknown")   ) iaddr = &DELAY_UNKNOWN_S; else
 	if( strcaseeq(what,"reject_p")  ) iaddr = &DELAY_REJECT_P; else
 	if( strcaseeq(what,"unknown_p") ) iaddr = &DELAY_UNKNOWN_P; else
-	if( strcaseeq(what,"error")     ) iaddr = &DELAY_ERROR; else
 	{
 		sv1tlog("ERROR: unknown DELAY=%s\n",what);
 	}
@@ -542,12 +540,11 @@ static scanListFunc delay1(PCStr(dspec),Connection *Conn)
 	}
 	return 0;
 }
-DG_PARAM(DELAY, "DELAY=what:seconds", "reject:60,unknown:60,reject_p:0,unknown_p:0,error:30", "Delay in seconds before the response to repeated rejects, unknowns or errors", "DELAY=reject:30,unknown:30")
+DG_PARAM(DELAY, "DELAY=what:seconds", "reject:60,unknown:60,reject_p:0,unknown_p:0", "Delay in seconds before the response to repeated rejects or unknowns", "DELAY=reject:30,unknown:30")
 DG_PARAM_SUB(DELAY, "reject", "reject:seconds", "60", "Maximum delay before continuous Reject responses of DeleGate or MOUNTed servers", "DELAY=reject:30")
 DG_PARAM_SUB(DELAY, "unknown", "unknown:seconds", "60", "Maximum delay before continuous Unknown responses of DeleGate or MOUNTed servers", "DELAY=unknown:30")
 DG_PARAM_SUB(DELAY, "reject_p", "reject_p:seconds", "0", "Maximum delay before continuous Reject responses of the origin server", "DELAY=reject_p:10")
 DG_PARAM_SUB(DELAY, "unknown_p", "unknown_p:seconds", "0", "Maximum delay before continuous Unknown responses of the origin server", "DELAY=unknown_p:10")
-DG_PARAM_SUB(DELAY, "error", "error:seconds", "30", "[ungeprüft] Delay after communication errors; parsed, the code using it is commented out", "DELAY=error:30")
 void scan_DELAY(Connection *Conn,PCStr(sdelay))
 {
 	scan_commaList(sdelay,0,scanListCall delay1,Conn);

@@ -10089,7 +10089,6 @@ static void gotNullRequest(Connection *Conn,QueryContext *QX,FILE *fc,FILE *tc)
 	sv1log("HTTP empty_request ? from %s (%d)\n",clhost,Conn->cl_count);
 	http_Log(Conn,500,CS_ERROR,"ERR /empty_request",0);
 	}
-	delayConnError(Conn,REQ);
 }
 static int rewriteRequest(Connection *Conn,QueryContext *QX,FILE *fc,FILE *tc)
 { 

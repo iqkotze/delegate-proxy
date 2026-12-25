@@ -461,9 +461,9 @@ Source: `delegate/src/delegated.cpp`
 
 Syntax: `DELAY=what:seconds`
 
-Default: `reject:60,unknown:60,reject_p:0,unknown_p:0,error:30`
+Default: `reject:60,unknown:60,reject_p:0,unknown_p:0`
 
-Delay in seconds before the response to repeated rejects, unknowns or errors
+Delay in seconds before the response to repeated rejects or unknowns
 
 ```
 DELAY=reject:30,unknown:30
@@ -471,7 +471,6 @@ DELAY=reject:30,unknown:30
 
 | Option | Syntax | Default | Description | Example |
 |---|---|---|---|---|
-| `error` | `error:seconds` | `30` | [ungeprüft] Delay after communication errors; parsed, the code using it is commented out | `DELAY=error:30` |
 | `reject` | `reject:seconds` | `60` | Maximum delay before continuous Reject responses of DeleGate or MOUNTed servers | `DELAY=reject:30` |
 | `reject_p` | `reject_p:seconds` | `0` | Maximum delay before continuous Reject responses of the origin server | `DELAY=reject_p:10` |
 | `unknown` | `unknown:seconds` | `60` | Maximum delay before continuous Unknown responses of DeleGate or MOUNTed servers | `DELAY=unknown:30` |
@@ -957,7 +956,6 @@ FTPCONF=nopasv
 | `nomlsx` | `nomlsx` | `off` | Do not support MLST and MLSD for clients | `FTPCONF=nomlsx` |
 | `nopasv` | `nopasv[:{sv\|cl}]` | `off` | Disable the PASV command for data connections, on the server or client side | `FTPCONF=nopasv:sv` |
 | `noport` | `noport[:{sv\|cl}]` | `off` | Disable the PORT command for data connections, on the server or client side | `FTPCONF=noport:cl` |
-| `nostat` | `nostat` | `off` | [ungeprüft] Sets a flag for the STAT command with servers that no code reads | `FTPCONF=nostat` |
 | `nounesc` | `nounesc` | `off` | Do not unescape %XX in arguments sent to the server | `FTPCONF=nounesc` |
 | `noxdc` | `noxdc[:{sv\|cl}]` | `off` | Disable the XDC mode for data transmission on the control connection | `FTPCONF=noxdc` |
 | `nullpwd` | `nullpwd` | `off` | Allow the response 257  to the PWD command | `FTPCONF=nullpwd` |
@@ -1242,7 +1240,7 @@ Source: `delegate/src/icp.cpp`
 
 Syntax: `ICPCONF={icpMaxima|icpConf}`
 
-Default: `para:2,hitage:1d,hitobjage:1h,hitobjsize:1024,nofetch:1d,timeout:2.0`
+Default: `para:2,hitage:1d,hitobjage:1h,hitobjsize:1024,timeout:2.0`
 
 Configuration of the DeleGate as ICP server: para, hitage, hitobjage, hitobjsize, timeout
 
@@ -1256,7 +1254,6 @@ ICPCONF=para:4,hitage:2d
 | `hitage` | `hitage:period` | `1d` | Valid age of cached data reported as HIT | `ICPCONF=hitage:2d` |
 | `hitobjage` | `hitobjage:period` | `1h` | Valid age of cached data sent as HIT_OBJ | `ICPCONF=hitobjage:30m` |
 | `hitobjsize` | `hitobjsize:bytes` | `1024` | Maximum size of cached data sent as HIT_OBJ | `ICPCONF=hitobjsize:2048` |
-| `nofetch` | `nofetch:period` | `1d` | [ungeprüft] Parsed but not used by the ICP code | `ICPCONF=nofetch:1d` |
 | `para` | `para:N` | `2` | Number of parallel ICP-DeleGate servers | `ICPCONF=para:4` |
 | `timeout` | `timeout:seconds` | `2.0` | Default timeout when waiting for a response | `ICPCONF=timeout:3.0` |
 
