@@ -170,7 +170,7 @@ static void put_history1st(PCStr(msgid),PCStr(group),int anum,PCStr(artpath))
 	char sc;
 	int found;
 	refQStr(dp,idline); /**/
-	int mt0,mt1;
+	time_t mt0,mt1;
 
 	if( (hfp = open_history(msgid,1)) == NULL )
 		return;
@@ -441,7 +441,7 @@ static int controlMessage(PVStr(stat),FILE *afp){
 	CStr(oartpath,LINESIZE);
 	FILE *sfp;
 	FILE *nfp;
-	int mtime;
+	time_t mtime;
 	int an;
 
 	while( fgets(line,sizeof(line),afp) != NULL ){
@@ -509,7 +509,8 @@ int ENEWS_post(PVStr(stat),FILE *afp,PCStr(agroup),PCStr(asubj),PCStr(afrom))
 	FILE *actfp,*artfp;
 	CStr(lactpath,LINESIZE);
 	const char *lp; /* layered active file */
-	int min,max,cdate,mdate,anum,ctime;
+	int min,max,anum;
+	time_t cdate,mdate,ctime;
 	CStr(artpath,LINESIZE);
 	CStr(dir,LINESIZE);
 CStr(lkpath,LINESIZE);
@@ -544,7 +545,7 @@ fseek(afp,off,0);
 		ctime = scanUNIXFROMtime(Date);
 		anum = getSeqno(afp);
 		sv1log("POSTed with UNIX-From: %s\n",UnixFrom);
-		sv1log("From:%s,Date:%s(%d),Anum:%d\n",From,Date,ctime,anum);
+		sv1log("From:%s,Date:%s(%lld),Anum:%d\n",From,Date,(long long)ctime,anum);
 	}
 
 	if( agroup[0] )
@@ -594,7 +595,7 @@ if( 0 <= lkfd ){
 	max = min = cdate = mdate = 0;
 	dir[0] = 0;
 	if( fgets(actline,sizeof(actline),actfp) != NULL )
-		Xsscanf(actline,"%d %d %d %d %[^\r\n]",&min,&max,&cdate,&mdate,AVStr(dir));
+		Xsscanf(actline,"%d %d %ld %ld %[^\r\n]",&min,&max,&cdate,&mdate,AVStr(dir));
 		/*
 		Xsscanf(actline,"%d %d %d %d %s",&min,&max,&cdate,&mdate,AVStr(dir));
 		*/
@@ -614,13 +615,13 @@ if( 0 <= lkfd ){
 	if( min == 0 )
 		min = max;
 
-	fprintf(actfp,"%05d %05d %d %d %s\n",min,max,cdate,mdate,dir);
+	fprintf(actfp,"%05d %05d %lld %lld %s\n",min,max,(long long)cdate,(long long)mdate,dir);
 	fclose(actfp);
 
 if( 0 <= lkfd )
 	close(lkfd);
 
-	sv1log("ACTIVE[%s %d %d] %d %d %s\n",group,max,min,cdate,mdate,dir);
+	sv1log("ACTIVE[%s %d %d] %lld %lld %s\n",group,max,min,(long long)cdate,(long long)mdate,dir);
 
 	if( artfp = fopen_article(NULL,group,anum,"r",AVStr(artpath)) ){
 		fclose(artfp);
@@ -751,7 +752,7 @@ static scanDirFunc minmax(PCStr(file),PCStr(dir),int *min,int *max)
 }
 
 static int find_minmax(PCStr(dirpath),PCStr(artfmt),int *max,int *min);
-static int make_active(PCStr(group),int *max,int *min,int *cdate,int *mdate,PVStr(dir))
+static int make_active(PCStr(group),int *max,int *min,time_t *cdate,time_t *mdate,PVStr(dir))
 {	CStr(artpath1,1024);
 	CStr(dirpath,1024);
 	CStr(artfmt,32);
@@ -803,7 +804,7 @@ int ENEWS_active(PCStr(spool),PCStr(artfmt),int *max,int *min){
 	return find_minmax(spool,artfmt,max,min);
 }
 
-static int addgroup(PCStr(actdir),PCStr(group),int *max,int *min,int *cdate,int *mdate,PVStr(dir))
+static int addgroup(PCStr(actdir),PCStr(group),int *max,int *min,time_t *cdate,time_t *mdate,PVStr(dir))
 {	int ok;
 	FILE *afp;
 	CStr(actpath,1024);
@@ -820,7 +821,7 @@ static int addgroup(PCStr(actdir),PCStr(group),int *max,int *min,int *cdate,int 
 		/*
 		if( Xsscanf(actline,"%d %d %d %d %s",min,max,cdate,mdate,AVStr(dirbuf))
 		*/
-		if( Xsscanf(actline,"%d %d %d %d %[^\r\n]",min,max,cdate,mdate,AVStr(dirbuf))
+		if( Xsscanf(actline,"%d %d %ld %ld %[^\r\n]",min,max,cdate,mdate,AVStr(dirbuf))
 		 == 5 ){
 /*
 			Xsscanf(dirbuf,"%[^:]",AVStr(dirpath));
@@ -843,13 +844,14 @@ static int addgroup(PCStr(actdir),PCStr(group),int *max,int *min,int *cdate,int 
 	if( ok == 0 )
 	if( ok = make_active(group,max,min,cdate,mdate,AVStr(dir)) )
 	if( afp = dirfopen("ACTIVE-FILE1",AVStr(actpath),"w") ){
-		fprintf(afp,"%05d %05d %d %d %s\n",*min,*max,*cdate,*mdate,dir);
+		fprintf(afp,"%05d %05d %lld %lld %s\n",*min,*max,(long long)*cdate,(long long)*mdate,dir);
 		fclose(afp);
 	}
 	return ok;
 }
 void ENEWS_addspool(PCStr(dir),int recursive)
-{	int max,min,cdate,mdate;
+{	int max,min;
+	time_t cdate,mdate;
 	CStr(dirbuf,1024);
 	CStr(group,1024);
 	CStr(actdir,1024);
@@ -865,13 +867,14 @@ typedef struct {
 	FILE	*out;
 	int	 wcc;
 	int	 is_filegroup;
-	int	 date;
+	time_t	 date;
 } Lista;
 
 static scanDirFunc list1(PCStr(file),Lista *larg)
 {	CStr(act1,LINESIZE);
 	CStr(dir,LINESIZE);
-	int max,min,cdate,mdate,ok;
+	int max,min,ok;
+	time_t cdate,mdate;
 	FILE *afp;
 	CStr(group,LINESIZE);
 
@@ -900,7 +903,7 @@ static scanDirFunc list1(PCStr(file),Lista *larg)
 	return 0;
 }
 
-int ENEWS_listX(FILE *out,int is_filegroup,int date)
+int ENEWS_listX(FILE *out,int is_filegroup,time_t date)
 {	Lista larg;
 	CStr(actdir,LINESIZE);
 
@@ -940,8 +943,9 @@ int ENEWS_group(PCStr(group),int *total,int *min,int *max)
 	return 0;
 }
 
-int fbsearch(PCStr(group),int min,int max,int date)
-{	int mean,mdate;
+int fbsearch(PCStr(group),int min,int max,time_t date)
+{	int mean;
+	time_t mdate;
 	CStr(apath,1024);
 	FILE *afp;
 
@@ -964,7 +968,7 @@ int fbsearch(PCStr(group),int min,int max,int date)
 	else	return fbsearch(group,min,mean,date);
 }
 
-void ENEWS_newnews(FILE *out,PCStr(group),int date)
+void ENEWS_newnews(FILE *out,PCStr(group),time_t date)
 {	int total,min,max,hit,mi;
 	FILE *afp;
 	CStr(msgid,1024);

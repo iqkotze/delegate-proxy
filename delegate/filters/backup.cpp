@@ -47,7 +47,8 @@ static int backup1(PCStr(src),PCStr(dst),CopyArg *ca,PCStr(tfmt)){
 	FileSize dz,sz;
 	CStr(dtm,128);
 	CStr(stm,128);
-	int dt,dd,st,sd;
+	time_t dt,st;
+	int dd,sd;
 	FILE *dfp,*sfp;
 	CStr(dstp,1024);
 

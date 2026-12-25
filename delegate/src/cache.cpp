@@ -227,7 +227,7 @@ static void cachelog(FILE *fp,PCStr(path),PCStr(mode))
 {	CStr(dir,2048);
 	const char *dp;
 	int pino,ino;
-	int now,ctime,mtime,atime;
+	time_t now,ctime,mtime,atime;
 
 /*
 	strcpy(dir,path);
@@ -289,7 +289,7 @@ sprintf(xpath,"%s/%s",file,DIR_ESCAPE);
 /*
  * check the date and expire
  */
-static void expfopen_log(PCStr(what),double Start,PCStr(file),int atime,PCStr(fmt),int a,int b)
+static void expfopen_log(PCStr(what),double Start,PCStr(file),time_t atime,PCStr(fmt),int a,int b)
 {	double Now,Lap;
 	int iatime; /* seconds since the last access */
 	CStr(log,2048);
@@ -302,9 +302,10 @@ static void expfopen_log(PCStr(what),double Start,PCStr(file),int atime,PCStr(fm
 	sprintf(log,fmt,a,b);
 	daemonlog("E","[%3.2f,%d][%s %s] %s\n",Lap,iatime,what,log,file);
 }
-FILE *expfopen(PCStr(what),int expire,PVStr(file),PCStr(mode),int *datep)
+FILE *expfopen(PCStr(what),int expire,PVStr(file),PCStr(mode),time_t *datep)
 {	FILE *fp;
-	int stat,size,mtime,atime,etime;
+	int stat,size,etime;
+	time_t mtime,atime;
 	CStr(xpath,2048);
 	double Start;
 
@@ -511,7 +512,7 @@ int cache_path(PCStr(proto),PCStr(server),int iport,PCStr(path1),PVStr(cachepath
 	return CTX_cache_path(NULL,proto,server,iport,path1,AVStr(cachepath));
 }
 
-FILE *cache_fopen_rd(PCStr(what),PVStr(cpath),int expire,int *datep)
+FILE *cache_fopen_rd(PCStr(what),PVStr(cpath),int expire,time_t *datep)
 {	FILE *cfp;
 
 	if( cachedir() == 0 )

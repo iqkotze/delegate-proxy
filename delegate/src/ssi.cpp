@@ -973,7 +973,8 @@ void SSI_file(DGC*ctx,const char *ev[],PCStr(tag),PCStr(type),PCStr(file),PCStr(
 	CStr(opts,128);
 	FILE *body = mssg->m_body;
 	FILE *fp;
-	int fsize,mtime,direct,xoff,exec;
+	time_t mtime;
+	int fsize,direct,xoff,exec;
 	double otout = 0;
 	const char *mopts;
 
@@ -1063,7 +1064,7 @@ tag,opts,file,mssg->t_tagp);
 			fprintf(body,"%s",temp);
 			return;
 		}
-		sv1log("SSI ERROR %s %s %s %X/%d\n",tag,type,file,mtime,exec);
+		sv1log("SSI ERROR %s %s %s %llX/%d\n",tag,type,file,(long long)mtime,exec);
 		return;
 
 	}else

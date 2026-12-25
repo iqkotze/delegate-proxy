@@ -99,8 +99,8 @@ void ENEWS_addspool(PCStr(dir),int recursive);
 FILE *ENEWS_article(PCStr(msgid),PCStr(group),int anum);
 int ENEWS_group(PCStr(group),int *total,int *min,int *max);
 int ENEWS_list(FILE *out,int is_filegroup);
-int ENEWS_listX(FILE *out,int is_filegroup,int date);
-void ENEWS_newnews(FILE *out,PCStr(group),int date);
+int ENEWS_listX(FILE *out,int is_filegroup,time_t date);
+void ENEWS_newnews(FILE *out,PCStr(group),time_t date);
 int ENEWS_path(PCStr(msgid),PVStr(artpath),int is_filegroup);
 int ENEWS_post(PVStr(stat),FILE *afp,PCStr(agroup),PCStr(asubj),PCStr(afrom));
 
@@ -446,8 +446,8 @@ typedef struct _ListCache {
 	FILE	 *lc_fp;
 	char	 *lc_iobuf;
 	int	  lc_timeoff;	/* if on NFS with time difference */
-	int	  lc_lastcheck;	/* mtime of the one I checked last */
-	int	  lc_origmtime;	/* date of original one of the copy */
+	time_t	  lc_lastcheck;	/* mtime of the one I checked last */
+	time_t	  lc_origmtime;	/* date of original one of the copy */
 	int	  lc_private;	/* is a private cache */
 } LCache;
 
@@ -546,7 +546,7 @@ typedef struct _Server {
 	int	  ns_POSTtime;
 	int	  ns_LISTtime;
 	int	  ns_lastGROUP;
-	int	  ns_posted;
+	time_t	  ns_posted;
 	NgMount	**ns_mounts;
   const	char	 *ns_curgroupR;
   const	char	 *ns_curgroup;
@@ -1584,7 +1584,7 @@ static void recvLISTs(NewsServer *ns,PCStr(com),PCStr(arg),FILE *tmp,int isactiv
 
 	if( ns->ns_isself )
 		if( strcaseeq(com,"NEWGROUPS") ){
-			int date;
+			time_t date;
 			date = YMD_HMS_toi(arg);
 			cc = ENEWS_listX(tmp,ns->ns_mounted_file,date);
 		}else
@@ -1741,7 +1741,7 @@ static void getLISTcache(NewsServer *ns,int si,int li,FILE *cachefp,FILE *tmp)
 static void setLISTprivate(NewsServer *ns)
 {	FILE *lfp,*nlfp;
 	int li,lcc;
-	int mtime;
+	time_t mtime;
 
 	for( li = 0; li < 4; li++ )
 	if( lfp = LCfp(ns,li) ){
@@ -1836,11 +1836,11 @@ static void setLISTcache(NewsServer *ns,int li)
 			xprivate,created_now,timeoff,cachepath);
 	}
 }
-static int listMtime(NewsServer *ns,int li,int set)
+static time_t listMtime(NewsServer *ns,int li,int set)
 {	const char *cpath;
 	CStr(ucpath,1024);
 	FILE *fp;
-	int mtime;
+	time_t mtime;
 
 	cpath = LCpath(ns,li);
 	sprintf(ucpath,"%s.changed",cpath);
@@ -1857,14 +1857,14 @@ static int listMtime(NewsServer *ns,int li,int set)
 	}
 	return 0;
 }
-static void setForceRefresh(NewsServer *ns,int li,int posttime)
+static void setForceRefresh(NewsServer *ns,int li,time_t posttime)
 {
 	ns->ns_posted = posttime;
 	listMtime(ns,li,1);
 }
-static int getForceRefresh(NewsServer *ns,int li,int mycachetime)
+static int getForceRefresh(NewsServer *ns,int li,time_t mycachetime)
 {	int force;
-	int now,mtime;
+	time_t now,mtime;
 
 	force = 0;
 	now = time(0);
@@ -1873,8 +1873,8 @@ static int getForceRefresh(NewsServer *ns,int li,int mycachetime)
 	if( mtime = ns->ns_posted ){
 		if( now < mtime + UPACT_POST ){
 			force = 1;
-			sv1log("ForceRefresh-1: %d < %d (%d < %d)\n",
-				now,mtime+UPACT_POST,now-mtime,UPACT_POST);
+			sv1log("ForceRefresh-1: %lld < %lld (%d < %d)\n",
+				(long long)now,(long long)(mtime+UPACT_POST),ll2i(now-mtime),UPACT_POST);
 		}else	ns->ns_posted = 0;
 	}
 
@@ -1882,8 +1882,8 @@ static int getForceRefresh(NewsServer *ns,int li,int mycachetime)
 	if( mtime = listMtime(ns,li,0) ){
 		if( mycachetime < mtime )
 		if( now < mtime + UPACT_POST ){
-			sv1log("ForceRefresh-2: %d < %d (%d < %d)\n",
-				mycachetime,mtime,now-mtime,UPACT_POST);
+			sv1log("ForceRefresh-2: %lld < %lld (%d < %d)\n",
+				(long long)mycachetime,(long long)mtime,ll2i(now-mtime),UPACT_POST);
 			force = 1;
 		}
 	}
@@ -1904,7 +1904,7 @@ static void mergeLIST(PVStr(req),PCStr(com),PVStr(arg),FILE *tc,int nserv,NewsSe
 	const char *msg;
 	CStr(emsg,1024);
 	int fatal;
-	int now;
+	time_t now;
 	int off;
 	FILE *tmp1,*tmp2;
 
@@ -1956,7 +1956,8 @@ static void mergeLIST(PVStr(req),PCStr(com),PVStr(arg),FILE *tc,int nserv,NewsSe
 	}
 
 	for( si = 0; si < nserv; si++ ){
-		int cachefd,lastcheck,mtime,age,size,forceup;
+		int cachefd,age,size,forceup;
+		time_t lastcheck,mtime;
 		CStr(wm,1024);
 
 		dontsend[si] = 0;
@@ -1982,9 +1983,9 @@ static void mergeLIST(PVStr(req),PCStr(com),PVStr(arg),FILE *tc,int nserv,NewsSe
 			size = file_size(cachefd);
 
 sv1log(
-"LIST: [%d] age=%d/%d,%d size=%d last=%d [priv=%d toff=%d omtm=%d] %s\n",
+"LIST: [%d] age=%d/%d,%d size=%d last=%d [priv=%d toff=%d omtm=%lld] %s\n",
 si,age,UPACT_MINE,UPACT_SOME,size,lastcheck?ll2i((time(0)-lastcheck)):-1,
-LCisprivate(ns,li),LCtimeoff(ns,li),LCorigmtime(ns,li),LCpath(ns,li));
+LCisprivate(ns,li),LCtimeoff(ns,li),(long long)LCorigmtime(ns,li),LCpath(ns,li));
 
 			if( ns->ns_isself && lastcheck == 0 )
 				forceup = 1;
@@ -5010,7 +5011,8 @@ static void NNTPrelay_request(Connection *Conn,Session *Sp,NewsClient *nc,int ns
 			CStr(group,256);
 			CStr(rgroup,256);
 			const char *xarg;
-			int sx,date;
+			int sx;
+			time_t date;
 			NewsServer *Ns;
 			FILE *tmp;
 

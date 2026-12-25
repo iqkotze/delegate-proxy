@@ -322,7 +322,7 @@ static int fputlog(int flags,PCStr(str),FILE *fp)
 }
 
 int logVERBOSE(){ return LOG_VERBOSE; }
-extern int START_TIME;
+extern time_t START_TIME;
 
 static FILE *_UDPsockfp;
 FILE *logUDPsockfp(){
@@ -2054,7 +2054,7 @@ int PortLockFd()
 	else	return -1;
 }
 
-int get_init_time(){
+time_t get_init_time(){
 	return file_mtime(LOG_initFd);
 }
 int get_init_size(){
@@ -2172,7 +2172,7 @@ void UnixSocketDir(PVStr(path))
 
 int TIMEOUT_SWEEP_SOCKETS = 3;
 typedef struct {
-	int	sw_now;
+	time_t	sw_now;
 	int	sw_cnt;
 	int	sw_del;
 	int	sw_err;
@@ -2181,7 +2181,8 @@ typedef struct {
 static scanDirFunc rmsocket(PCStr(file),PCStr(dir),Swept *sw){
 	IStr(path,PATHLENG);
 	IStr(stime,128);
-	int mtime,ctime,cpid,cser,rcode;
+	time_t mtime;
+	int ctime,cpid,cser,rcode;
 
 	if( 0 < sw->sw_timeout ){
 		if( sw->sw_timeout < time(0)-sw->sw_now ){
@@ -2252,7 +2253,7 @@ static int getclpids(FILE *fp,int pids[],int npids,int pid,PCStr(path))
 	CStr(procs,0x10000);
 	const char *lp;
 	const char *np;
-	int mtime;
+	time_t mtime;
 	int ncheck;
 
 	mtime = file_mtime(fileno(fp));
@@ -2975,7 +2976,7 @@ static scanDirFunc puthost2(PCStr(file),PCStr(dir),PCStr(set),FILE *fp,int expir
 		if( (dp = strchr(file,HS_SET)) && streq(dp+1,set) ){
 			sprintf(path,"%s/%s",dir,file);
 			if( expire ){
-				int mtime;
+				time_t mtime;
 				mtime = File_mtime(path);
 				if( mtime+expire < time(0) )
 					return 0;

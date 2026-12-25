@@ -61,7 +61,7 @@ int setSoftBreak(Connection *Conn,PCStr(port));
 int toSafeFileName(PCStr(name),PVStr(xname));
 
 #define FPRINTF		leng += Fprintf
-extern int START_TIME;
+extern time_t START_TIME;
 extern const char *TIMEFORM_HTTPD;
 int HTML_scan1(Connection *Conn,FILE *fp,PCStr(fmt),PCStr(val));
 int HTML_ccxput1s(Connection *Conn,FILE *fp,PCStr(fmt),PCStr(val));
@@ -104,11 +104,12 @@ int StrSubstDateX(PVStr(str),PVStr(cur));
 FILE *dgfopen(PCStr(what),PCStr(base),PCStr(rpath),PCStr(mode));
 
 int strfSocket(PVStr(desc),int size,PCStr(fmt),int fd);
-int file_statX(int fd,int *sizp,int *mtmp,int *atmp,int *uidp,int *ftype);
+int file_statX(int fd,int *sizp,time_t *mtmp,time_t *atmp,int *uidp,int *ftype);
 int foreachfile(FILE *fp,PCStr(pm1),PCStr(pm2)){
 	int fx = 0;
 	int fd;
-	int size,mtime,atime,uid,off,ft;
+	int size,uid,off,ft;
+	time_t mtime,atime;
 	CStr(desc,1024);
 	CStr(tmp,1024);
 	const char *ftype;
@@ -1769,10 +1770,10 @@ int restart_server(FILE *tmp);
 int getConfig(PCStr(name),PVStr(path));
 int putConfig(PCStr(name),PCStr(mode),PCStr(conf));
 int dgconfigFile(PCStr(what),PCStr(name),PVStr(path));
-extern int DELEGATE_LastModified;
+extern time_t DELEGATE_LastModified;
 int get_mainarg(PCStr(arg),PVStr(port));
 
-char *getConfigData(Connection *Conn,PCStr(serv),PCStr(pfx),int *datep){
+char *getConfigData(Connection *Conn,PCStr(serv),PCStr(pfx),time_t *datep){
 	CStr(path,1024);
 	defQStr(conf);
 	int msize;
@@ -2058,7 +2059,7 @@ FILE *fopenSvstats(PCStr(serv),PCStr(mode)){
 
 FILE *fopenXDGfile(Connection *Conn,PCStr(serv),PCStr(mode),fileFunc func){
 	CStr(path,1024);
-	int date;
+	time_t date;
 	const char *conf;
 	const char *cv[128];
 	const char *dgroot;
@@ -2185,7 +2186,7 @@ static int startstop1(Connection *Conn,PVStr(msg),PCStr(serv),int ns,int com){
 	int ac = 0;
 	CStr(servp,MaxHostNameLen);
 	const char *conf;
-	int date;
+	time_t date;
 	FILE *scfp;
 	FILE *ilfp;
 	FILE *stfp;
@@ -2438,7 +2439,7 @@ if( lHTMLGENV() )
 static int load_servconf(Connection *Conn,PVStr(msg),PCStr(name),PCStr(opts)){
 	const char *serv;
 	const char *conf;
-	int mdate;
+	time_t mdate;
 	CStr(stime,64);
 
 	serv = admin_getv(name);
@@ -2577,8 +2578,8 @@ static int remove1(Connection *Conn,PVStr(msg),PCStr(name)){
 static int copyConfig(Connection *Conn,PVStr(msg),PCStr(from),PCStr(to)){
 	const char *conf;
 	const char *oconf;
-	int date;
-	int odate;
+	time_t date;
+	time_t odate;
 	int eq;
 	int rcode;
 
@@ -2611,7 +2612,7 @@ static int saveconf(Connection *Conn,PVStr(msg),PCStr(serv),PCStr(conf)){
 	CStr(path,1024);
 	CStr(save,256);
 	const char *back;
-	int date;
+	time_t date;
 
 	if( streq(serv,config_self) ){
 		putMssg(BVStr(msg),"@ADM - cannot write '%s'\n",serv);

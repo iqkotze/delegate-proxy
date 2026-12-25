@@ -207,7 +207,7 @@ void putPostStatus(FILE *dstf,PCStr(status));
 const char *cachedir();
 void  set_DG_EXPIRE(DGCTX,int expi);
 int   http_EXPIRE(DGCTX,PCStr(url));
-int   HTTP_getLastModInCache(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath));
+time_t HTTP_getLastModInCache(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath));
 int   CTX_cache_path(DGCTX,PCStr(proto),PCStr(server),int iport,PCStr(path1),PVStr(cachepath));
 int   renameRX(PCStr(old),PCStr(xnew));
 int   Readlink(PCStr(dir),PVStr(xdir),int xsiz);
@@ -220,13 +220,13 @@ int   cache_expire(PCStr(sexp),int dflt);
 void  cache_done(int gotok,FILE *cachefp,PCStr(cpath),PCStr(xcpath));
 int   without_cache();
 FILE *dirfopen(PCStr(what),PVStr(file),PCStr(mode));
-FILE *expfopen(PCStr(what),int expire,PVStr(file),PCStr(mode),int *datep);
+FILE *expfopen(PCStr(what),int expire,PVStr(file),PCStr(mode),time_t *datep);
 void  stripPATHexp(PCStr(path),PVStr(spath));
 int   without_cacheX(DGCTX);
 #define without_cache() without_cacheX(Conn)
 
 /* LOCK */
-FILE *cache_fopen_rd(PCStr(what),PVStr(cpath),int expire,int *datep);
+FILE *cache_fopen_rd(PCStr(what),PVStr(cpath),int expire,time_t *datep);
 FILE *cache_fopen_rw(PCStr(what),PVStr(cpath));
 int   file_lock_wr(PCStr(what),FILE *fp);
 int   lock_for_rd(PCStr(what),int nretry,PCStr(cpath),FILE *fp);
@@ -612,8 +612,8 @@ int   HTTP_ClientIF_H(DGCTX,PVStr(host));
 void  HTTP_ClientIF_HP(DGCTX,PVStr(hostport));
 int   HTTP_relayThru(DGCTX);
 char *HTTP_getRequestField(DGCTX,PCStr(fname),PVStr(buff),int bsize);
-int   putHttpHeader1(DGCTX,FILE *tc,PCStr(server),PCStr(type),PCStr(encoding),FileSize size,int expire);
-int   putHttpHeaderV(DGCTX,FILE *tc,int vno,PCStr(server),PCStr(type),PCStr(encoding),int size,int lastmod,int expire);
+int   putHttpHeader1(DGCTX,FILE *tc,PCStr(server),PCStr(type),PCStr(encoding),FileSize size,time_t expire);
+int   putHttpHeaderV(DGCTX,FILE *tc,int vno,PCStr(server),PCStr(type),PCStr(encoding),int size,time_t lastmod,time_t expire);
 int   makeAuthorization(DGCTX,PVStr(genauth),int proxy);
 int   HTTP_getAuthorization(DGCTX,int proxy,AuthInfo *ident,int decomp);
 int   UAwithoutDigest(DGCTX);

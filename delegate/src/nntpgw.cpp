@@ -52,7 +52,7 @@ const char *MailGate(Connection *Conn);
 int HTSWresponse(Connection *Conn,HtSwitch *swv[],PCStr(query),PCStr(cookie),FILE *fc,FILE *tc,PCStr(urlself),PCStr(urlrealm));
 int setPosterMasks(PCStr(from));
 
-extern int DELEGATE_LastModified;
+extern time_t DELEGATE_LastModified;
 
 #define LINESIZE	4095
 
@@ -89,13 +89,13 @@ typedef struct {
 	int	 e_insNonJP;
 	int	 viewAsis;
 	MStr(	 e_cookie,256);
-	int	 expires;
+	time_t	 expires;
 	int	 expireA;
-	int	 lastMod;
+	time_t	 lastMod;
 	MemFile	 eTagsrc;
 	MStr(	 e_error_reason,0x1000);
 
-	int	 start;
+	time_t	 start;
 	int	 nsid;
 	MStr(	 e_hostport,MaxHostNameLen);
 	FILE	*tmpfp;
@@ -434,13 +434,13 @@ void scan_MHGWCONF(Connection *Conn,PCStr(conf))
 	}
 }
 
-static void dispExpire(PVStr(se),int start,int done,int expires)
+static void dispExpire(PVStr(se),time_t start,time_t done,time_t expires)
 {	CStr(now,128);
 	CStr(exp,128);
 
 	StrftimeLocal(AVStr(now),sizeof(now),TIMEFORM_mdHMS,done,0);
 	StrftimeLocal(AVStr(exp),sizeof(exp),TIMEFORM_mdHMS,expires,0);
-	sprintf(se,"Generated:%s (%d sec) Expires:%s",now,done-start,exp);
+	sprintf(se,"Generated:%s (%d sec) Expires:%s",now,ll2i(done-start),exp);
 }
 
 #define HTATMARK	"<kbd>@</kbd>"
@@ -753,7 +753,7 @@ static int printItem(Connection *Conn,FILE *fp,PCStr(fmt),PCStr(name),PCStr(arg)
 			dispExpire(AVStr(sexpire),Start,time(0),Expires);
 			put1s(fp,fmt,sexpire);
 		}
-		return Expires;
+		return Expires != 0;
 	}else
 	if( streq(name,"putmenu") ){
 		return HTTP_putmenu;
@@ -1428,7 +1428,7 @@ void skipCitation(NewsEnv *env,PVStr(ostr),PCStr(istr)){
 void CCX_resetincode(CCXP);
 #define CCXinsNonJP(ccx) (CCXnonJP(ccx)|CCX_converror(ccx))
 
-static int getArtAttrs(Connection *Conn,NewsEnv *env,FILE *afp)
+static time_t getArtAttrs(Connection *Conn,NewsEnv *env,FILE *afp)
 {	CStr(head,0x2000);
 	refQStr(hp,head); /**/
 	const char *dp;
@@ -1437,7 +1437,7 @@ static int getArtAttrs(Connection *Conn,NewsEnv *env,FILE *afp)
 	CStr(contenttype,512);
 	CStr(ssubj,256);
 	int li;
-	int idate;
+	time_t idate;
 
 	if( afp == NULL )
 		return -1;
@@ -1572,7 +1572,7 @@ static int getArtAttrs(Connection *Conn,NewsEnv *env,FILE *afp)
 	return idate;
 }
 static void putARTICLE(Connection *Conn,NewsEnv *env,FILE *afp,FILE *tc,int withbody,PVStr(prevsubj))
-{	int idate;
+{	time_t idate;
 
 	idate = getArtAttrs(Conn,env,afp);
 
@@ -2246,7 +2246,7 @@ int HttpNews0(Connection *Conn,int vno,FILE *fc,int sv,PCStr(host),int port,PCSt
 
 	str_sopen(&ETagsrc,"nntpgw",etagsrcbuf,sizeof(etagsrcbuf),0,"w");
 	str_sprintf(&ETagsrc,"NNTP/HTTP:%s:",groupanumsearch);
-	str_sprintf(&ETagsrc,"%d:",DELEGATE_LastModified);
+	str_sprintf(&ETagsrc,"%lld:",(long long)DELEGATE_LastModified);
 
 	curConn = Conn;
 	curEnv = env;

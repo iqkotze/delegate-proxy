@@ -1250,7 +1250,8 @@ static void scanUrls(FILE *flist,int optr,PCStr(strip),PCStr(pre),PCStr(conv),FI
 	const char *dp;
 	CStr(buff,0x10000);
 	FILE *in;
-	int size,octime,omtime,oatime;
+	int size;
+	time_t octime,omtime,oatime;
 	int ix;
 	int itype;
 	const char *fgot;
@@ -1531,7 +1532,8 @@ static void scanFilelist(int outbase,PCStr(outname),PCStr(outmode),PCStr(strip),
 void updateSrt(PCStr(base),PCStr(strip),PCStr(pre))
 {	CStr(line,1024);
 	CStr(path,1024);
-	int off,size,mtime,atime,crc,nsize,nmtime,natime;
+	int off,size,mtime,atime,crc,nsize;
+	time_t nmtime,natime;
 	int pi;
 	FILE *summf;
 	FILE *atimef;
@@ -1575,9 +1577,9 @@ p2i(atimef),iftell(atimef),p2i(summf),iftell(summf),file_size(fileno(summf)));
 		if( File_sizetime(path,&nsize,NULL,&nmtime,&natime) == 0 ){
 if( opt_v )
 if( natime != atime )
-printf(">%d (%5d) %X %X %s\n",atime!=natime,pi,atime,natime,path);
-			natime = htonl(natime);
-			fwrite(&natime,1,sizeof(natime),atimef);
+printf(">%d (%5d) %X %llX %s\n",atime!=natime,pi,atime,(long long)natime,path);
+			const uint32_t entry = htonl(natime);
+			fwrite(&entry,1,sizeof(entry),atimef);
 		}else{
  fprintf(stderr,"BAD[%s]\n",path);
 			fseek(atimef,4,1);

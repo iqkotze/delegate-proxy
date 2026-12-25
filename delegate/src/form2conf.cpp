@@ -84,7 +84,7 @@ int getpidof(PCStr(name));
 int admin_authok(Connection *Conn);
 
 extern const char *config_self;
-char *getConfigData(Connection *Conn,PCStr(serv),PCStr(pfx),int *datep);
+char *getConfigData(Connection *Conn,PCStr(serv),PCStr(pfx),time_t *datep);
 int getConfigList(int mac,const char *av[],PCStr(neg));
 int getServerList(int mac,const char *av[],PCStr(neg));
 FILE *fopenSvstats(PCStr(port),PCStr(mode));
@@ -1015,14 +1015,14 @@ static void altcolor(PCStr(src),PVStr(dst),PCStr(clist)){
 	setVStrEnd(dp,0);
 }
 
-int confsumm(Connection *Conn,PCStr(name),PVStr(summ),int size){
+time_t confsumm(Connection *Conn,PCStr(name),PVStr(summ),int size){
 	CStr(line,1024);
 	refQStr(dp,summ);
 	const char *data;
 	const char *lp;
 	const char *sp;
 	const char *np;
-	int date;
+	time_t date;
 	int rem;
 
 	data = getConfigData(Conn,name,"",&date);
@@ -1098,7 +1098,7 @@ static int foreachserv(Connection *Conn,FILE *fp,PCStr(pma1),PCStr(pma2)){
 		encodeEntitiesX(name,AVStr(pname),sizeof(pname));
 		if( name[0] != '_' || strtailchr(name) != '_' ){
 			const char *data;
-			int date;
+			time_t date;
 			if( data = getConfigData(Conn,name,"",&date) ){
 				free((char*)data);
 			}else{
@@ -1166,7 +1166,7 @@ static int foreachconf(Connection *Conn,FILE *fp,PCStr(pma1),PCStr(pma2)){
 	CStr(path,1024);
 	CStr(line,4*1024);
 	CStr(xline,4*1024);
-	int date;
+	time_t date;
 	FILE *lfp;
 	const char *a1;
 	int checkall = 0;

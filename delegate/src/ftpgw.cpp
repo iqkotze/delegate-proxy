@@ -150,7 +150,7 @@ typedef struct {
 	int	 isdir;
 	double	 proc_secs;
 	int	 dir_lines;
-	int	 cache_date;
+	time_t	 cache_date;
 } FtpEnv;
 static int printItem(Connection *Conn,FILE *fp,PCStr(fmt),PCStr(name),PCStr(arg),FtpEnv *env)
 {	CStr(buff,1024);
@@ -297,7 +297,7 @@ int relay_bytes(Connection *Conn,FILE *in,FILE *out,PCStr(range)){
 	return rcc;
 }
 
-static FileSize ident_copy(Connection *Conn,FILE *fsd,FILE *tc,FILE *cachefp,PCStr(server),PCStr(path),FileSize size,int expire)
+static FileSize ident_copy(Connection *Conn,FILE *fsd,FILE *tc,FILE *cachefp,PCStr(server),PCStr(path),FileSize size,time_t expire)
 {	int binary;
 	const char *encoding;
 	FILE *tmp;
@@ -439,7 +439,7 @@ FILE *CTX_creat_ftpcache(Connection *Conn,PCStr(user),PCStr(host),int port,PCStr
 
 #define TOLERANCE	(5*60)
 
-static FILE *openLIST(PCStr(ocpath),int *Tdp)
+static FILE *openLIST(PCStr(ocpath),time_t *Tdp)
 {	FILE *pfp;
 	const char *dp;
 	CStr(ppath,1024);
@@ -460,8 +460,8 @@ static FILE *openLIST(PCStr(ocpath),int *Tdp)
 
 char *scan_ls_l(PCStr(lsl),PVStr(mode),int *linkp,PVStr(owner),PVStr(group),FileSize *sizep,PVStr(date),PVStr(name),PVStr(sname));
 
-static int getstatFromLIST(FILE *pfp,PCStr(ocpath),int Tn,int *TFp,FileSize *SFp)
-{	int TF;
+static int getstatFromLIST(FILE *pfp,PCStr(ocpath),time_t Tn,time_t *TFp,FileSize *SFp)
+{	time_t TF;
 	FileSize SF;
 	const char *dp;
 	const char *file;
@@ -496,15 +496,15 @@ static int getstatFromLIST(FILE *pfp,PCStr(ocpath),int Tn,int *TFp,FileSize *SFp
 		return 0;
 	else	return 1;
 }
-static int cache_reload(Connection *Conn,PCStr(ocpath),FILE *cachefp,int isdir,FileSize fsize,int mtime,int expire)
+static int cache_reload(Connection *Conn,PCStr(ocpath),FILE *cachefp,int isdir,FileSize fsize,time_t mtime,int expire)
 {	FILE *pfp;
 	int reload,obsolete;
-	int Tn;	/* current time */
+	time_t Tn;	/* current time */
 	int Te; /* EXPIRE in seconds */
-	int Td; /* modified time of DIR cache (.ls-l.) */
-	int Tf; /* modified time of FILE cache (file or subdirectory) */
+	time_t Td; /* modified time of DIR cache (.ls-l.) */
+	time_t Tf; /* modified time of FILE cache (file or subdirectory) */
 	FileSize Sf; /* size of FILE cache */
-	int TF; /* modified time of original FILE shown in DIR */
+	time_t TF; /* modified time of original FILE shown in DIR */
 	FileSize SF; /* size of original FILE shown in DIR */
 	int TT; /* tolerance */
 	const char *status;
@@ -573,23 +573,24 @@ static int cache_reload(Connection *Conn,PCStr(ocpath),FILE *cachefp,int isdir,F
 	sv1log("FTP-CACHE-%s %s: (%s)\n",
 		status,reload?"RELOAD":"REUSE",reason);
 	if( obsolete && !reload || !obsolete && reload )
-		sv1log("## ignore EXPIRE[%d] %d < %d\n",obsolete,Te,Tn-Tf);
+		sv1log("## ignore EXPIRE[%d] %d < %d\n",obsolete,Te,ll2i(Tn-Tf));
 	if( pfp != NULL ){
-		Verbose("## LIST= %d {%d/%lld} FILE= {%d/%lld}\n",Td,TF,SF,Tf,Sf);
+		Verbose("## LIST= %lld {%lld/%lld} FILE= {%lld/%lld}\n",(long long)Td,(long long)TF,SF,(long long)Tf,Sf);
 		Verbose("## tolerance=%d : newer=%d, age=%d : expire=%d\n",
-			TT,Tf-TF,Tn-Tf,Te);
+			TT,ll2i(Tf-TF),ll2i(Tn-Tf),Te);
 	}
 	return reload;
 }
 
 #define STRIPPATH(path)	(path = (path[0] == '/') ? path + 1 : path)
 
-FILE *fopen_ftpcache0(Connection *Conn,int expire,PCStr(host),int port,PCStr(path),PCStr(ext),PVStr(cpath),int *isdirp,FileSize *sizep,int *mtimep)
+FILE *fopen_ftpcache0(Connection *Conn,int expire,PCStr(host),int port,PCStr(path),PCStr(ext),PVStr(cpath),int *isdirp,FileSize *sizep,time_t *mtimep)
 {	CStr(ocpath,1024);
 	CStr(xcpath,1024);
 	FILE *cachefp;
 	FileSize fsize;
-	int expire0,mtime;
+	int expire0;
+	time_t mtime;
 	int isdir;
 
 	if( sizep ) *sizep  = -1;
@@ -634,7 +635,7 @@ FILE *fopen_ftpcache0(Connection *Conn,int expire,PCStr(host),int port,PCStr(pat
 }
 FILE *fopen_ftpcache(Connection *Conn,int expire,PCStr(host),int port,PCStr(path),PCStr(ext),PVStr(cpath),int *isdirp)
 {	FileSize size;
-	int mtime;
+	time_t mtime;
 	FILE *cfp;
 
 	*isdirp = 0;
@@ -669,13 +670,14 @@ int putMovedToDir(Connection *Conn,FILE *tc)
 }
 
 void waitFT_FLX(Connection *Conn,FILE *tcx,FILE *tc,int leng,FL_PAR);
-int dir_copy(Connection *Conn,FILE *src,FILE *dst,FILE *cachefp,PCStr(user),PCStr(host),int port,PCStr(path),int form,int ctime);
+int dir_copy(Connection *Conn,FILE *src,FILE *dst,FILE *cachefp,PCStr(user),PCStr(host),int port,PCStr(path),int form,time_t ctime);
 
 FileSize httpftp_cached(Connection *Conn,FILE *tc,PCStr(user),PCStr(pass),PCStr(host),int port,PCStr(path),int *stcodep)
 {	CStr(cpath,1024);
 	FILE *cachefp;
 	FILE *tc0;
-	int expire,isdir,mtime;
+	int expire,isdir;
+	time_t mtime;
 	FileSize fsize;
 	FileSize totalc;
 
@@ -1409,7 +1411,7 @@ FileSize file_copy(FILE *src,FILE *dst,FILE *cache,FileSize bytes,int *binary)
 }
 
 void ls_form(Connection *Conn,PCStr(line),PVStr(dirent),PCStr(host),int port,PCStr(dir),int form);
-int dir_copy(Connection *Conn,FILE *src,FILE *dst,FILE *cachefp,PCStr(user),PCStr(host),int port,PCStr(path),int form,int ctime)
+int dir_copy(Connection *Conn,FILE *src,FILE *dst,FILE *cachefp,PCStr(user),PCStr(host),int port,PCStr(path),int form,time_t ctime)
 {	int lines,totalc;
 	CStr(line,1024);
 	CStr(dirent,1024);

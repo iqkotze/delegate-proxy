@@ -1522,8 +1522,8 @@ static int obsoletecoms(Connection *Conn,FILE **tcp,int fromC,int toC,PCStr(fiel
 		}else
 		if( strncmp(value,"ONLY",4) == 0 ){
 			CacheOnly = 1;
-			CacheLastMod = atoi(value+5);
-			Verbose("CacheOnly IfLastMod>%d\n",CacheLastMod);
+			CacheLastMod = atoll(value+5);
+			Verbose("CacheOnly IfLastMod>%lld\n",(long long)CacheLastMod);
 		}else{
 			/* DISABLE */
 
@@ -3270,7 +3270,7 @@ static void relayInput(Connection *Conn,FILE *mfp,int msock,int cache_only,int r
 	if(never_cache(Conn))lfprintf(mfp,"CACHE DISABLE\r\n");
 	if(DontReadCache)    lfprintf(mfp,"CACHE DONT_READ\r\n");
 	if(DontWaitCache)    lfprintf(mfp,"CACHE DONT_WAIT\r\n");
-	if(cache_only)       lfprintf(mfp,"CACHE ONLY %d\r\n",CacheLastMod);
+	if(cache_only)       lfprintf(mfp,"CACHE ONLY %lld\r\n",(long long)CacheLastMod);
 	if(CLIENTS_PROXY[0]) lfprintf(mfp,"CLIENTS-PROXY %s\r\n",CLIENTS_PROXY);
 	if(D_OVERRIDE[0])    lfprintf(mfp,"OVERRIDE %s\r\n",D_OVERRIDE);
 

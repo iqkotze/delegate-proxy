@@ -118,7 +118,7 @@ PUT:
 	return fputs(line,fp);
 }
 
-static int Modified(Connection *Conn,int cdate,PCStr(req))
+static int Modified(Connection *Conn,time_t cdate,PCStr(req))
 {	static Connection *MConn;
 	CStr(sel,SELSZ);
 	FILE *fs;
@@ -300,7 +300,7 @@ int service_gopher(Connection *Conn)
 	int iport = DFLT_PORT;
 	int useCache;
 	CStr(cpath,2048);
-	int cdate;
+	time_t cdate;
 	int totalc;
 
 	fc = fdopen(FromC,"r");

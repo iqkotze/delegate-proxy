@@ -43,13 +43,13 @@ const char *loadaveFmt = "%l";
 int NUM_CHILDREN;
 int NUM_PEERS;
 int alive_peers(){ return NUM_PEERS; }
-int START_TIME1;
-int START_TIME;
-int DELEGATE_LastModified;
+time_t START_TIME1;
+time_t START_TIME;
+time_t DELEGATE_LastModified;
 int SERNO();
 int NUM_HUPS;
 int SVSTAT_FD = -1;
-int DGEXE_DATE;
+time_t DGEXE_DATE;
 int DGEXE_SIZE;
 int DGEXE_MD532;
 

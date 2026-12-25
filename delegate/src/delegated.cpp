@@ -90,7 +90,7 @@ extern int SERVER_TIMEOUT;
 extern int VSAP_TIMEOUT;
 extern int NUM_CHILDREN;
 extern int NUM_PEERS;
-extern int START_TIME;
+extern time_t START_TIME;
 extern int RES_localdns;
 extern int RESOLV_UNKNOWN;
 extern int SCRIPT_UNKNOWN;
@@ -334,8 +334,8 @@ extern int   LOG_center;
 extern const char *DELEGATE_STDOUTLOG;
 extern const char *DELEGATE_ERRORLOG;
 extern const char *DELEGATE_TRACELOG;
-extern int   DELEGATE_LastModified;
-extern int DGEXE_DATE;
+extern time_t   DELEGATE_LastModified;
+extern time_t DGEXE_DATE;
 extern int DGEXE_SIZE;
 extern int DGEXE_MD532;
 int MAX_DELEGATEP(int dyn);
@@ -489,8 +489,8 @@ static void setLastModified()
 	/*
 	sv0log("DELEGATE_Modified[%d]: %x\n",modified,DELEGATE_LastModified);
 	*/
-	sv0log("DELEGATE_Modified[%d]: %x %d\n",modified,DELEGATE_LastModified,
-		DELEGATE_LastModified);
+	sv0log("DELEGATE_Modified[%d]: %llx %lld\n",modified,
+		(long long)DELEGATE_LastModified,(long long)DELEGATE_LastModified);
 }
 
 void logTERMINATION(PCStr(what)){
@@ -2336,8 +2336,8 @@ int fromCGI(){
 int dumpCKeyParams(int mac,const char *av[],PVStr(abuf));
 int closeServPortsX(int clear);
 
-static int START_TIMEP; /* start time of this DeleGate (config. time) */
-extern int START_TIME1;
+static time_t START_TIMEP; /* start time of this DeleGate (config. time) */
+extern time_t START_TIME1;
 extern const char *hostmatch_withauth;
 
 static void scan_serverspec(Connection *Conn,PCStr(serverspec),PVStr(url),PVStr(hostlist))
@@ -3995,7 +3995,7 @@ static int killServer(PCStr(killspec),int warn)
 	CStr(path,1024);
 	FILE *fp;
 	int sig,pid,rcode;
-	int mtime1,mtime2;
+	time_t mtime1,mtime2;
 
 	get_pidfile(AVStr(path));
 	if( (fp = fopen(path,"r")) == NULL ){
@@ -4777,11 +4777,11 @@ static void env2str(PVStr(seqno),int size,int svsock,Efd *clSock)
 		clSock->_clif._ACCEPT_TIME
 	);
 	sp += strlen(sp);
-	sprintf(sp,"%x/%d/%d/%d/%d/%d/%d/%d/%d/%d,",
+	sprintf(sp,"%x/%d/%d/%lld/%d/%d/%d/%d/%d/%d,",
 		deleGateId,
 		SERVER_PORT(),
 		ServerPID,
-		DELEGATE_LastModified,
+		(long long)DELEGATE_LastModified,
 		IamPrivateMASTER,
 		svsock,
 		param_file,
@@ -4881,7 +4881,7 @@ Xsprintf(TVStr(from),":%d",port);
 		av[ac++] = ekeyb;
 	}
 
-	sprintf(stime,"%s=%d",P_START_TIME,START_TIME);
+	sprintf(stime,"%s=%lld",P_START_TIME,(long long)START_TIME);
 	av[ac++] = stime;
 	sprintf(alive,"%s=%d",P_ALIVE_PEERS,NUM_CHILDREN);
 	av[ac++] = alive;
@@ -6327,7 +6327,7 @@ int getSoftBreak(Connection *Conn,PCStr(serv)){
 int getSoftBreakX(PCStr(F),int L,Connection *Conn,PCStr(serv)){
 	CStr(path,1024);
 	FILE *fp;
-	int st;
+	time_t st;
 
 	if( lSINGLEP() ){
 		return 0;
@@ -6343,8 +6343,8 @@ int getSoftBreakX(PCStr(F),int L,Connection *Conn,PCStr(serv)){
 		}
 		st = File_mtime(path);
 		if( START_TIMEP < st ){
-			sv0log("---- got.SoftBreak(%s) [%X %X][%s]\n",
-				serv,START_TIMEP,File_mtime(path),path);
+			sv0log("---- got.SoftBreak(%s) [%llX %llX][%s]\n",
+				serv,(long long)START_TIMEP,(long long)File_mtime(path),path);
 			StopKeepAlive = 1;
 			BREAK_STICKY = 1;
 			return 1;
@@ -6362,8 +6362,8 @@ int setSoftBreak(Connection *Conn,PCStr(serv)){
 		if( fp = dirfopen("SoftBreak",AVStr(path),"w") ){
 			fprintf(fp,"%d\n",getpid());
 			fclose(fp);
-			sv0log("---- set.SoftBreak(%s) [%X %X][%s]\n",
-				serv,START_TIMEP,File_mtime(path),path);
+			sv0log("---- set.SoftBreak(%s) [%llX %llX][%s]\n",
+				serv,(long long)START_TIMEP,(long long)File_mtime(path),path);
 		}
 		/* touch it: the clock of the file system might be diff. */
 		File_touch(path,time(0));
@@ -8283,7 +8283,7 @@ void setTeleportMASTER(Connection *Conn)
 static int skew_isset;
 static int skew;
 static int getStickyIdle(PCStr(what),int shlock){
-	int mtime;
+	time_t mtime;
 
 	mtime = file_mtime(shlock) + skew;
 	if( 0 < mtime ){
@@ -9568,7 +9568,7 @@ static int str2env(PCStr(seqno),int *svsockp,Efd *clSock,int *lfdp)
 		&clSock->_clif._portFlags,
 		&clSock->_clif._ACCEPT_TIME
 	);
-	ac += sscanf(seq1,"%x/%d/%d/%d/%d/%d/%d/%d/%d/%d",
+	ac += sscanf(seq1,"%x/%d/%d/%ld/%d/%d/%d/%d/%d/%d",
 		&deleGateId,
 		&port,
 		&ServerPID,
@@ -9722,7 +9722,7 @@ void Exec_client(Connection *Conn,int ac,const char *av[])
 	av1ac = recvEnv(Conn,ac,av,&svsock,clSock);
 
 	if( env = getEnv(P_EXEC_PATH)  ) strcpy(EXEC_PATH,env);
-	if( env = getEnv(P_START_TIME) ) START_TIME = atoi(env);
+	if( env = getEnv(P_START_TIME) ) START_TIME = atoll(env);
 	if( env = getEnv(P_ALIVE_PEERS)) NUM_CHILDREN = atoi(env);
 
 	if( 1 < ac ){

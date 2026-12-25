@@ -1335,7 +1335,7 @@ PUT1:
 }
 
 
-extern int DELEGATE_LastModified;
+extern time_t DELEGATE_LastModified;
 int get_builtin_MADE_TIME();
 char GEN_MovedTo[1024];
 
@@ -1580,7 +1580,7 @@ int DHTML_printConn(Connection *Conn,FILE *fp,PCStr(fmt),PCStr(name),PCStr(arg),
 		}else
 		if( streq(arg,"sstart") ){
 			CStr(stime,32);
-			extern int START_TIME;
+			extern time_t START_TIME;
 			rsctime(START_TIME,AVStr(stime));
 			fputs(stime,fp);
 		}else

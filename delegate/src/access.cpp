@@ -1188,7 +1188,7 @@ int CTX_auth_cache(Connection *ctx,int store,int expire,PCStr(proto),PCStr(user)
 	if( ClientSession[0] == 0 ) /* not checked with SessionCookie */
 	{
 		if( afp = dirfopen("AUTH",AVStr(apath),"r+") ){
-			int mtime;
+			time_t mtime;
 			IStr(authed,128);
 			int age;
 			int off;
@@ -1969,7 +1969,7 @@ int authenticate_by_FTP(Connection *Conn,PVStr(host),PCStr(user),PCStr(pass),PCS
  * -pam.passwd
  */
 
-extern int START_TIME;
+extern time_t START_TIME;
 extern const char *PAMbaseurl;
 extern const char *PAMurl;
 int PAMport;

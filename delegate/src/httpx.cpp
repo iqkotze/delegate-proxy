@@ -586,7 +586,8 @@ FILE * VA_URLget(Connection *Conn,VAddr *vaddr,PCStr(url),int reload,FILE *out){
 extern const char *TIMEFORM_RFC822;
 void putFileInHTTP(FILE *tc,PCStr(path),PCStr(file))
 {	FILE *fp;
-	int size,mtime;
+	int size;
+	time_t mtime;
 	CStr(sdate,1024);
 
 	fp = fopen(path,"r");

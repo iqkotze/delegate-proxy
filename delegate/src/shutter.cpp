@@ -98,7 +98,7 @@ static FILE *setStopService(PCStr(addr))
 }
 static int getStopService(Connection *Conn,PCStr(addr))
 {	FILE *fp;
-	int mtime,now;
+	time_t mtime,now;
 
 	if( lSINGLEP() ){
 		return 0;
@@ -112,7 +112,7 @@ static int getStopService(Connection *Conn,PCStr(addr))
 		now = time(NULL);
 		if( SHUTOUT_TIMEOUT < now-mtime ){
 			daemonlog("F","#### getStopService: expired = %d > %d\n",
-				now-mtime,SHUTOUT_TIMEOUT);
+				ll2i(now-mtime),SHUTOUT_TIMEOUT);
 			return 0;
 		}
 	}

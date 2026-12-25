@@ -447,8 +447,8 @@ typedef struct DGCtx {
 	int	ca_dontwrite;
 	int	ca_readonly;
 	int	ca_only;
-	int	ca_mtime;
-	int	ca_lastmod;
+	time_t	ca_mtime;
+	time_t	ca_lastmod;
 	int	ca_reqwithcookie;
 	int	ca_respwithcookie;
 

@@ -2096,7 +2096,7 @@ int implant_main(int ac,const char *av[],Connection *Conn){
 	getowner(iexe,AVStr(PS._owner),sizeof(PS._owner),AVStr(PS._group),sizeof(PS._group));
 	PS._ofmode = File_mod(iexe);
 	PS._ofsize = File_size(iexe);
-	PS._ofdate = File_mtime(iexe);
+	PS._ofdate = ll2i(File_mtime(iexe));
 
 	if( fmod ){
 		int rcode;
@@ -3319,7 +3319,7 @@ int exesign_main(int ac,const char *av[]){
 	FileSign bsig;
 	FileSign fsig;
 	int whsig = SIG_EXE;
-	int mtime;
+	time_t mtime;
 	CStr(lsfmt,128);
 
 	strcpy(lsfmt,"%T%M%3L %-7O %-5G %8S %D %N");

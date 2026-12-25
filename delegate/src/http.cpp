@@ -96,7 +96,7 @@ int HttpNews(Connection *Conn,int vno,FILE *fc,int sv,PCStr(host),int port,PCStr
 FileSize httpftp_cached(Connection *Conn,FILE *tc,PCStr(user),PCStr(pass),PCStr(host),int port,PCStr(path),int *stcodep);
 FileSize httpftp(Connection *Conn,FILE *fc,FILE *tc,PCStr(ver),PCStr(method),int svsock,PCStr(auth),PCStr(uuser),PCStr(upass),PCStr(host),int port,int gtype,PCStr(path),int *stcodep);
 
-void http_log(Connection *Conn,PCStr(proto),PCStr(server),int iport,PCStr(req),int rcode,PCStr(ctype),FileSize rsize,int mtime,double ctime,double dtime);
+void http_log(Connection *Conn,PCStr(proto),PCStr(server),int iport,PCStr(req),int rcode,PCStr(ctype),FileSize rsize,time_t mtime,double ctime,double dtime);
 /*
 int CTX_cache_remove(Connection *ctx,PCStr(proto),PCStr(host),int port,PCStr(path));
 */
@@ -145,7 +145,7 @@ extern int TAGCONV_APPLET;
 extern int TAGCONV_nKILL;
 extern int URICONV_nFULL;
 extern int URICONV_nPARTIAL;
-extern int DELEGATE_LastModified;
+extern time_t DELEGATE_LastModified;
 
 /*
  *	Connection: Keep-Alive
@@ -646,7 +646,7 @@ void getFileUID(PVStr(fileId),PCStr(path)/*,char *peerver*/)
 }
 static void getCacheID(PVStr(cid),PCStr(path))
 {
-	sprintf(cid,"%x/%x",File_ctime(cachedir()),File_ctime(path));
+	sprintf(cid,"%llx/%llx",(long long)File_ctime(cachedir()),(long long)File_ctime(path));
 }
 
 int thruFilter(Connection *Conn){
@@ -726,8 +726,8 @@ static int forceBodyResponse(Connection *Conn)
 	}
 	if( 0 < ClntIfModClock )
 	if( ClntIfModClock < DELEGATE_LastModified ){
-		sv1log("DeleGated is Modified after the data: %d > %d\n",
-			DELEGATE_LastModified,ClntIfModClock);
+		sv1log("DeleGated is Modified after the data: %lld > %lld\n",
+			(long long)DELEGATE_LastModified,(long long)ClntIfModClock);
 		return 1;
 	}
 	return 0;
@@ -761,13 +761,13 @@ LOCKED:
 /*
  * generate `If-Modified-Since: cdate' if not specified by the client.
  */
-static void genIfModified1(Connection *Conn,FILE *cachefp,PCStr(cpath),int cdate)
+static void genIfModified1(Connection *Conn,FILE *cachefp,PCStr(cpath),time_t cdate)
 {	CStr(scdate,64);
 	CStr(mod,sizeof(scdate)+32);
 	/*
 	CStr(mod,64);
 	*/
-	int lastmod;
+	time_t lastmod;
 
 	if(forceBodyResponse(Conn)
 	 && cachefp == NULL
@@ -948,7 +948,7 @@ typedef struct {
 	int	q_expire;
 	MStr(	q_cpath,1024);
 	FILE   *q_cachefp;
-	int	q_cdate;
+	time_t	q_cdate;
 	int	q_cacheRemove;
 
 	MMap   *q_cachemmap;
@@ -1077,7 +1077,7 @@ typedef struct {
 
 	MStr(	r_expires,64);	/* Expires: */
 	int	r_lastMod;	/* with Last-Modified: */
-	int	r_lastModTime;	/* Last-Modified: */
+	time_t	r_lastModTime;	/* Last-Modified: */
 
 	int	r_errori;
 	int	r_tryKeepAlive;
@@ -2062,7 +2062,7 @@ Verbose("--detach_respbuff %X %d %d %d [%s]\n",p2i(encbody),RESP_DoZIP,RESP_DoUN
 	}
 	return tc;
 }
-static int lastmtime(PCStr(line))
+static time_t lastmtime(PCStr(line))
 {	CStr(scdate,1024);
 
 	lineScan(line,scdate);
@@ -2989,7 +2989,7 @@ fprintf(stderr,"[%d]-- Verify OK(%d) [%s] %s",getpid(),err,REQ_URL,line);
 	 && (HTCFI_opts & HTCFI_THRU_304) == 0
 	){
 		IStr(lmod,128);
-		int olmod;
+		time_t olmod;
 		olmod = lastmtime(line+fnlen);
 		if( olmod < DELEGATE_LastModified ){
 			/* 9.9.8 gen. 304 based on the date of DeleGate */
@@ -3370,7 +3370,7 @@ static int relayBinResp1(Connection *Conn,ResponseContext *RX,int rcc)
  */
 static void distFromCacheSetup(Connection *Conn,ResponseContext *RX,PCStr(cpath),FILE *cachefp)
 {	CStr(scdate,256);
-	int lastmod;
+	time_t lastmod;
 	FileSize fsize;
 	MrefQStr(dcpath,RX_dcx.d_cpath); /**/
 
@@ -3403,7 +3403,7 @@ static void distFromCacheSetup(Connection *Conn,ResponseContext *RX,PCStr(cpath)
 
 	lastmod = HTTP_getLastModInCache(AVStr(scdate),sizeof(scdate),cachefp,cpath);
 	if( lastmod ){
-		sprintf(dcpath,"%s#%d",cpath,lastmod);
+		sprintf(dcpath,"%s#%lld",cpath,(long long)lastmod);
 		RX_dcx.d_fp = fopen(dcpath,"r");
 		if( RX_dcx.d_fp != NULL ){
 			lock_unlock(fileno(cachefp));
@@ -5540,8 +5540,8 @@ RX_CODE = RespCode;
 	if( lSINGLEP() ){
 	}else
 	if( RX_cachefp != NULL ){
-		Verbose("CacheMtime: %d : %d\n",CacheMtime,
-			file_mtime(fileno(RX_cachefp)));
+		Verbose("CacheMtime: %lld : %lld\n",(long long)CacheMtime,
+			(long long)file_mtime(fileno(RX_cachefp)));
 
 		if( CacheMtime != file_mtime(fileno(RX_cachefp)) ){
 			int fd;
@@ -5737,10 +5737,10 @@ RX_cachefp = NULL;
 			sv1log("don't replace 304 with 200 [%s]\n",ctype);
 		}
 
-		sv1log("sz=%d ok=%d fb=%d If[%x %x %x]\n",
+		sv1log("sz=%d ok=%d fb=%d If[%x %llx %llx]\n",
 			RX_cachefp?file_size(fileno(RX_cachefp)):-1,
 			cacheOk,forceBody,
-			ClntIfMod[0],CacheLastMod,ClntIfModClock);
+			ClntIfMod[0],(long long)CacheLastMod,(long long)ClntIfModClock);
 		if( cacheOk == 0 ){
 			/* there is No-Cache to reuse, never try "<=+= 304".
 			 * 304 can be returned for non If-Mod. as If-None-Match
@@ -6921,7 +6921,7 @@ static int HTTP_relayCachedHeader(Connection *Conn,FILE *cache,FILE *tc,HttpResp
 int disableWinCtrl(FILE *fp);
 static int relay_response_fromCache(Connection *Conn,QueryContext *QX,PCStr(proto),PCStr(server),int iport,PCStr(req),PCStr(cpath),FILE *cachefp,FILE *tc,FILE *fc)
 {	int rcode;
-	int mycache;
+	time_t mycache;
 	CStr(scdate,256);
 	int rtotal;
 	HttpResponse resx;
@@ -7959,7 +7959,7 @@ int extractSessionCookie(Connection *Conn,PVStr(req));
 /*
  * This should be splited into relayRequestHead() and relayRequestBody()
  */
-static int relay_request(Connection *Conn,QueryContext *QX,PCStr(request),PVStr(fields),FILE *tc,FILE *fc,FILE *ts,FILE *fs,int headonly,int in_header,PCStr(cpath),int cdate)
+static int relay_request(Connection *Conn,QueryContext *QX,PCStr(request),PVStr(fields),FILE *tc,FILE *fc,FILE *ts,FILE *fs,int headonly,int in_header,PCStr(cpath),time_t cdate)
 {	CStr(req,URLSZ);
 	CStr(value,256);
 	int lines;
@@ -8170,7 +8170,7 @@ static int relay_request(Connection *Conn,QueryContext *QX,PCStr(request),PVStr(
 			wordscanY(req,AVStr(ClntIfMod),sizeof(ClntIfMod),"^");
 			lineScan(ClntIfMod+18,value);
 			ClntIfModClock = scanHTTPtime(value);
-			sv1log("= (%d) %s",ClntIfModClock,req);
+			sv1log("= (%lld) %s",(long long)ClntIfModClock,req);
 			continue;
 		}else
 		if( strncasecmp(req,"Cookie:",7) == 0 ){
@@ -8574,7 +8574,7 @@ static int fputsRequestX(Connection *Conn,QueryContext *QX,PCStr(req),FILE *ts){
 }
 #define fputsRequest(req,ts)	fputsRequestX(Conn,QX,req,ts)
 
-static int relayRequest(Connection *Conn,QueryContext *QX,PCStr(cpath),int cdate,FILE *tc,FILE *fc,FILE *ts,FILE *fs)
+static int relayRequest(Connection *Conn,QueryContext *QX,PCStr(cpath),time_t cdate,FILE *tc,FILE *fc,FILE *ts,FILE *fs)
 {	int ppid,cpid;
 	CStr(method,128);
 	int in_header;
@@ -9042,9 +9042,10 @@ static void lookCacheOnly(Connection *Conn,QueryContext *QX,FILE *tc,FILE *fc)
 	CStr(cpath,URLSZ);
 	int useCache;
 	FILE *cachefp;
-	int expire,cdate;
+	int expire;
+	time_t cdate;
 	CStr(smtime,URLSZ);
-	int mtime;
+	time_t mtime;
 
 	cachefp = NULL;
 
@@ -9085,8 +9086,8 @@ static void lookCacheOnly(Connection *Conn,QueryContext *QX,FILE *tc,FILE *fc)
 	{
 		if( CacheLastMod != 0 ){
 			mtime = HTTP_getLastMod(AVStr(smtime),sizeof(smtime),cachefp,cpath);
-			sv1log("LastModified: %d <= %d ?\n",
-				CacheLastMod,mtime);
+			sv1log("LastModified: %lld <= %lld ?\n",
+				(long long)CacheLastMod,(long long)mtime);
 			if( mtime <= CacheLastMod ){
 				returnAckCANTCON(Conn,tc,"cache is obsolete");
 				goto EXIT;
@@ -10123,7 +10124,7 @@ int requestToMe(Connection *Conn){
 }
 static int doMyself(Connection *Conn,QueryContext *QX,FILE *fc,FILE *tc,FILE *ftc[2])
 {	int stcode;
-	int mtime;
+	time_t mtime;
 	CStr(ctype,256);
 	double start;
 
@@ -10466,7 +10467,7 @@ static int genIfModifiedC(Connection *Conn,QueryContext *QX,PCStr(cpath)){
 	CStr(ocpath,URLSZ);
 	refQStr(dp,ocpath);
 	FILE *fp;
-	int cdate;
+	time_t cdate;
 
 	if( HTTP_opts & HTTP_OLDCACHE )
 		return 0;
@@ -10485,7 +10486,7 @@ static int genIfModifiedC(Connection *Conn,QueryContext *QX,PCStr(cpath)){
 	}
 	return 0;
 }
-static void genIfModified(Connection *Conn,QueryContext *QX,FILE *cachefp,PCStr(cpath),int cdate)
+static void genIfModified(Connection *Conn,QueryContext *QX,FILE *cachefp,PCStr(cpath),time_t cdate)
 {
 	if( QX_cdate != -1 ){
 		/* 9.8.2 don't generate If-Mod based on an error message */
@@ -10517,7 +10518,7 @@ static void makeshift(Connection *Conn,QueryContext *QX,FILE *tc,FILE *fc){
 
 	if( dp = strtailstr(QX_cpath,LOADING) ){
 		FILE *fp;
-		int cdate;
+		time_t cdate;
 
 		stopDistribution(Conn,QX_cachefp,QX_cpath);
 		rcode = unlink(QX_cpath);
@@ -10538,7 +10539,7 @@ static FILE * popCurrentCache(Connection *Conn,ResponseContext *RX){
 	CStr(cpath,URLSZ);
 	const char *dp;
 	FILE *fp;
-	int cdate;
+	time_t cdate;
 
 	if( (dp = strtailstr(RX_cpath,LOADING)) == 0 )
 		return RX_cachefp;
