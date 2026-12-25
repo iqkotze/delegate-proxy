@@ -48,7 +48,7 @@ int bind_ftp_data(Connection*Conn,PVStr(mport),PCStr(server),int iport,int cntrl
 char *scan_ls_l(PCStr(lsl),PVStr(mode),int *linkp,PVStr(owner),PVStr(group),FileSize *sizep,PVStr(date),PVStr(name),PVStr(sname));
 FILE *CTX_creat_ftpcache(Connection *Conn,PCStr(user),PCStr(host),int port,PCStr(path),PCStr(ext),PVStr(cpath),PVStr(xcpath));
 int ftp_EXPIRE(Connection *Conn);
-FILE *fopen_ftpcache0(Connection *Conn,int expire,PCStr(host),int port,PCStr(path),PCStr(ext),PVStr(cpath),int *isdirp,FileSize *sizep,int *mtimep);
+FILE *fopen_ftpcache0(Connection *Conn,int expire,PCStr(host),int port,PCStr(path),PCStr(ext),PVStr(cpath),int *isdirp,FileSize *sizep,time_t *mtimep);
 /*
 void ftp_xferlog(int start,PCStr(chost),int size,PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser),PCStr(cstat));
 */
@@ -5240,7 +5240,7 @@ void ftpc_ext(PVStr(path),PVStr(ext),PCStr(xtype),PCStr(com),PCStr(opt),PCStr(ar
 	}
 }
 
-static FILE *ifNotModified(FtpStat *FS,PCStr(host),int port,PCStr(path),PCStr(cpath),FileSize csize,int cmtime)
+static FILE *ifNotModified(FtpStat *FS,PCStr(host),int port,PCStr(path),PCStr(cpath),FileSize csize,time_t cmtime)
 {	CStr(stat,1024);
 	const char *line;
 	CStr(nmtimes,128);
@@ -5248,7 +5248,7 @@ static FILE *ifNotModified(FtpStat *FS,PCStr(host),int port,PCStr(path),PCStr(cp
 	CStr(snname,128);
 	CStr(abspath,2048);
 	FileSize nsize;
-	int nmtime;
+	time_t nmtime;
 	FILE *ts,*fs,*cfp;
 
 	if( csize < 0 || cmtime < 0 )
@@ -5302,7 +5302,7 @@ static FILE *ifNotModified(FtpStat *FS,PCStr(host),int port,PCStr(path),PCStr(cp
 		scan_ls_l(line,VStrNULL,NULL,VStrNULL,VStrNULL,&nsize,
 			AVStr(nmtimes),AVStr(nname),AVStr(snname));
 		nmtime = LsDateClock(nmtimes,time(0));
-		sv1log("## size=%lld [%s]%d %s\n",nsize,nmtimes,nmtime,stat);
+		sv1log("## size=%lld [%s]%lld %s\n",nsize,nmtimes,(long long)nmtime,stat);
 	}
 
 	sv1log("## VALIDATE(cache/original): size=%lld/%lld age=%d/%d %s\n",
@@ -5326,7 +5326,8 @@ static FILE *fopen_cache(int create,Connection *Conn,FtpStat *FS,PCStr(com),PCSt
 	CStr(ext,256);
 	FILE *cfp;
 	FileSize csize;
-	int isdir,cmtime;
+	int isdir;
+	time_t cmtime;
 	int exp;
 
 	if( without_cache() )
@@ -5870,7 +5871,7 @@ static int lookaside_cache(Connection *Conn,FtpStat *FS,FILE *tc,PCStr(com),PCSt
 	){
 		CStr(upath,1024);
 		CStr(cupath,1024);
-		int ltime,utime;
+		time_t ltime,utime;
 
 		getupath(FS,arg,AVStr(upath));
 
@@ -5881,8 +5882,8 @@ static int lookaside_cache(Connection *Conn,FtpStat *FS,FILE *tc,PCStr(com),PCSt
 		if( 0 < utime ){
 			ltime = file_mtime(fileno(cfp));
 			if( ltime < utime ){
-				sv1log("#UPDATED [%s][%s] %d < %d\n",
-					cpath,upath,ltime,utime);
+				sv1log("#UPDATED [%s][%s] %lld < %lld\n",
+					cpath,upath,(long long)ltime,(long long)utime);
 				fclose(cfp);
 				return 0;
 			}

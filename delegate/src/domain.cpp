@@ -45,7 +45,7 @@ static int DNS_acctcp;
 static int DNS_tcpsock = -1;
 int ACCEPT1(int sock,int isServer,int lockfd,int timeout,PVStr(sockname));
 
-extern int DELEGATE_LastModified;
+extern time_t DELEGATE_LastModified;
 extern int errorECONNRESET;
 #ifndef ECONNRESET
 #define ECONNRESET -1
@@ -58,7 +58,7 @@ void dns_init();
 
 static void dom1(Connection *Conn,int clsock,int svsock,int ac,char *av[],PCStr(arg))
 {
-	DELEGATE_LastModified = atoi(arg);
+	DELEGATE_LastModified = atoll(arg);
 	RES_nsloopcheck(svsock);
 	dns_init();
 	service_domain1(Conn,svsock);
@@ -93,7 +93,7 @@ int service_domain(Connection *Conn,int sock,int port)
 			}
 		}else{
 			CStr(arg,32);
-			sprintf(arg,"%d",DELEGATE_LastModified);
+			sprintf(arg,"%lld",(long long)DELEGATE_LastModified);
 			for( si = 1; si < PARASERV; si++ ){
 				execFunc(Conn,-1,sock,(iFUNCP)dom1,arg);
 			}

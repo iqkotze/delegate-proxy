@@ -138,7 +138,7 @@ static int touch_ctime(int fd){
 
 int fileIsremote1(int fd)
 {	FileStat st1;
-	int time0,time1;
+	time_t time0,time1;
 
 	if( isatty(fd) )
 		return 0;
@@ -161,7 +161,7 @@ int fileIsremote1(int fd)
  */
 int file_timeoff(int fd,int created_now)
 {	FileStat st0,st1;
-	int now;
+	time_t now;
 
 	if( !file_isreg(fd) )
 		return 0;
@@ -185,21 +185,21 @@ int file_timeoff(int fd,int created_now)
 	return now - st1.st_ctime;
 }
 
-int file_ctime(int fd)
+time_t file_ctime(int fd)
 {	FileStat stat;
 
 	if( fstat(fd,&stat) == 0 )
 		return stat.st_ctime;
 	else	return -1;
 }
-int file_atime(int fd)
+time_t file_atime(int fd)
 {	FileStat stat;
 
 	if( fstat(fd,&stat) == 0 )
 		return stat.st_atime;
 	else	return -1;
 }
-int file_times(int fd,int *ctime,int *mtime,int *atime)
+int file_times(int fd,time_t *ctime,time_t *mtime,time_t *atime)
 {	FileStat stat;
 
 	if( fstat(fd,&stat) == 0 ){
@@ -218,7 +218,7 @@ int File_islink(PCStr(path)){
 	}
 	return 0;
 }
-int File_sizetime(PCStr(path),int *fsize,int *ctime,int *mtime,int *atime)
+int File_sizetime(PCStr(path),int *fsize,time_t *ctime,time_t *mtime,time_t *atime)
 {	FileStat st;
 
 	if( stat(path,&st) == 0 ){
@@ -229,7 +229,7 @@ int File_sizetime(PCStr(path),int *fsize,int *ctime,int *mtime,int *atime)
 		return 0;
 	}else	return -1;
 }
-int file_sizetime(int fd,int *fsize,int *ctime,int *mtime,int *atime)
+int file_sizetime(int fd,int *fsize,time_t *ctime,time_t *mtime,time_t *atime)
 {	FileStat stat;
 
 	if( fstat(fd,&stat) == 0 ){
@@ -287,7 +287,7 @@ int file_isSOCKET(int fd){
 	}
 	return 0;
 }
-int file_statX(int fd,int *sizp,int *mtmp,int *atmp,int *uidp,int *ftype)
+int file_statX(int fd,int *sizp,time_t *mtmp,time_t *atmp,int *uidp,int *ftype)
 {	FileStat stat;
 
 	if( fstat(fd,&stat) == 0 ){
@@ -305,7 +305,7 @@ int file_statX(int fd,int *sizp,int *mtmp,int *atmp,int *uidp,int *ftype)
 		return 0;
 	}else	return -1;
 }
-int file_stat(int fd,int *sizep,int *mtimep,int *atimep)
+int file_stat(int fd,int *sizep,time_t *mtimep,time_t *atimep)
 {	FileStat stat;
 
 	if( fstat(fd,&stat) == 0 ){
@@ -374,7 +374,7 @@ int file_rdev(int fd)
 }
 */
 
-int File_stat(PCStr(path),FileSize *size,int *time,int *isdir)
+int File_stat(PCStr(path),FileSize *size,time_t *time,int *isdir)
 {	FileStat status;
 
 	if( stat(path,&status) == 0 ){
@@ -491,7 +491,7 @@ typedef struct {
 	Elem	*l_lines;
 } LsArg;
 
-static int PrintTime(PVStr(op),int width,PCStr(tfmt),int times){
+static int PrintTime(PVStr(op),int width,PCStr(tfmt),time_t times){
 	CStr(buf,128);
 	int len;
 
@@ -980,7 +980,7 @@ int pathnorm(PCStr(what),PCStr(path),PVStr(xpath));
 void dir2ls(PCStr(dirpath),FileStat *stp,PCStr(opt),xPVStr(fmt),FILE *fp)
 {	const char *op;
 	const char *dp;
-	int onow;
+	time_t onow;
 	int flags;
 	char sortspec;
 	LsArg lsa;
@@ -1287,8 +1287,8 @@ void dumpFdsY(PCStr(what),FILE *outf,PCStr(types),int ffrom,int fto){
 		if( file_isreg(fd) ){
 			if( types && !isinListX(types,"reg","h") )
 				continue;
-			sprintf(fst,"reg    time=%d size=%d ino=%d",
-				file_mtime(fd),file_size(fd),
+			sprintf(fst,"reg    time=%lld size=%d ino=%d",
+				(long long)file_mtime(fd),file_size(fd),
 				file_ino(fd));
 		}else
 		if( file_is(fd) ){

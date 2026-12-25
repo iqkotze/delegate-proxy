@@ -48,7 +48,7 @@ static const char *date_base = "/-/date";
 
 #define printConn	DHTML_printConn
 
-int ClientIfModClock(Connection *Conn);	/* -1 if not specified */
+time_t ClientIfModClock(Connection *Conn);	/* -1 if not specified */
 
 int localPathProto(PCStr(proto))
 {
@@ -2186,7 +2186,7 @@ FILE *extfopen(PCStr(path),PCStr(mode))
 int scanFTPxHTTP(Connection *Conn,PCStr(cmdopt),PVStr(cmd),PVStr(opt),PVStr(ctype));
 
 FILE *ftp_localLIST(Connection *Conn,FILE *tc,PCStr(com),PCStr(arg),PVStr(path));
-FILE *ftpxhttp(Connection *Conn,PCStr(base),PCStr(upath),PCStr(search),PCStr(ftpxcmd),PVStr(ipath),int *mtimep){
+FILE *ftpxhttp(Connection *Conn,PCStr(base),PCStr(upath),PCStr(search),PCStr(ftpxcmd),PVStr(ipath),time_t *mtimep){
 	IStr(cmd,64);
 	IStr(opt,64);
 	IStr(rpath,512);
@@ -2249,7 +2249,7 @@ int ftpxhttpPOST(Connection *Conn,FILE *fc,FILE *tc,PCStr(method),PCStr(path),in
 }
 
 static void putDirPage(Connection *Conn,PCStr(path),PCStr(upath),FILE *fp);
-static FILE *openIndex(Connection *Conn,PCStr(path),PCStr(upath),PVStr(ipath),int what,int *mtimep)
+static FILE *openIndex(Connection *Conn,PCStr(path),PCStr(upath),PVStr(ipath),int what,time_t *mtimep)
 {	FILE *fp;
 	int ii;
 	const char *sp;
@@ -2324,7 +2324,8 @@ static void putDir(Connection *Conn,PCStr(dirpath),FILE *tmp,FILE *fp,PCStr(eol)
 	CStr(xpfile,2048);
 	CStr(path,1024);
 	FileSize size;
-	int time,isdir;
+	time_t time;
+	int isdir;
 	CStr(atime,128);
 	int rcode;
 	int anchor;
@@ -2532,7 +2533,7 @@ static int on_limit(Connection *Conn,PCStr(path))
  * /SCRIPT_NAME is a name of CGI script, including the case where there are
  * hidden CGIs as "/SCRIPT_NAME/{welcome,index}.{shtml,cgi}"
  */
-static FILE *searchExecUpward(Connection *Conn,PCStr(script),PCStr(upath),PVStr(expath),char **pathp,const char **ctypep,PVStr(iexecpath),int *mtimep)
+static FILE *searchExecUpward(Connection *Conn,PCStr(script),PCStr(upath),PVStr(expath),char **pathp,const char **ctypep,PVStr(iexecpath),time_t *mtimep)
 {	CStr(ipath,URLSZ);
 	const char *dp;
 	FILE *fp;
@@ -2615,7 +2616,7 @@ int deldupslash(char path[])
 }
 
 void setPartfilter(Connection *Conn,PCStr(query));
-static FileSize putData1(Connection *Conn,FILE *fp,FILE *tc,PCStr(req),int vno,PCStr(serv),PCStr(ctype),PCStr(cenc),FileSize size,int mtime,int exp,PCStr(stat));
+static FileSize putData1(Connection *Conn,FILE *fp,FILE *tc,PCStr(req),int vno,PCStr(serv),PCStr(ctype),PCStr(cenc),FileSize size,time_t mtime,time_t exp,PCStr(stat));
 void exec_delegate(Connection *Conn,PCStr(req),PCStr(head),PCStr(script),PCStr(expath),PCStr(path),FILE *pfp,FILE *fc,FILE *tc);
 int exec_cgi(Connection *Conn,PCStr(req),PCStr(reqhead),PCStr(scriptpath),PCStr(datapath),PCStr(vurl),PCStr(vpath),PCStr(scripturl),PCStr(extpath),FILE *fc,FILE *tc,int *stcodep);
 void cgi_makeEnv(PCStr(conninfo),PCStr(req),PCStr(head),PCStr(vurl),PCStr(vpath),PCStr(datapath),PCStr(scripturl),PCStr(extrapath),int mac,const char *av[],StrVec *Evp);
@@ -2661,8 +2662,8 @@ const char *HTTP_originalReqBody(Connection *Conn){
 	return "";
 }
 
-extern int DELEGATE_LastModified;
-int tobeCharconv(Connection *Conn,PCStr(ctype),int lastmod,int clIfMod){
+extern time_t DELEGATE_LastModified;
+int tobeCharconv(Connection *Conn,PCStr(ctype),time_t lastmod,time_t clIfMod){
 	if( CCXactive(CCX_TOCL) )
 	if( !CCXguessing(CCX_TOCL) ){
 	 	if( strheadstrX(ctype,"text/",1)
@@ -2680,9 +2681,9 @@ FileSize putLocal(Connection *Conn,int vno,PCStr(method),PVStr(req),PCStr(head),
 	const char *ctype = NULL;
 	const char *encoding = ME_7bit;
 	FileSize size = 0;
-	int lastmod = 0;
-	int mtime = -1;
-	int expire = 0;
+	time_t lastmod = 0;
+	time_t mtime = -1;
+	time_t expire = 0;
 	CStr(server,MaxHostNameLen);
 	FileSize leng;
 	int notMod = 0;
@@ -3085,7 +3086,7 @@ FileSize putLocal(Connection *Conn,int vno,PCStr(method),PVStr(req),PCStr(head),
 	else	lastmod = file_mtime(fileno(fp));
 
 	{
-	int clIfMod;
+	time_t clIfMod;
 	clIfMod = ClientIfModClock(Conn);
 	if( 0 < clIfMod ){
 		if( lastmod <= clIfMod ){
@@ -3252,7 +3253,7 @@ FILE *putPARTfilter(Connection *Conn,FILE *src,FILE *dst,FileSize *lengp){
 	return dstx;
 }
 
-static FileSize putData1(Connection *Conn,FILE *fp,FILE *tc,PCStr(req),int vno,PCStr(serv),PCStr(ctype),PCStr(cenc),FileSize size,int mtime,int exp,PCStr(stat))
+static FileSize putData1(Connection *Conn,FILE *fp,FILE *tc,PCStr(req),int vno,PCStr(serv),PCStr(ctype),PCStr(cenc),FileSize size,time_t mtime,time_t exp,PCStr(stat))
 {	FILE *tcx;
 	FileSize leng;
 	int rewrite;
@@ -3472,7 +3473,7 @@ int ssi_main(int ac,const char *av[],Connection *Conn){
 }
 
 FileSize CCV_relay_textXX(Connection *Conn,FILE *in,FILE *out,FILE *dup,FileSize *wcc);
-FileSize putHttpMssg(Connection *Conn,FILE *dst,FILE *src,PCStr(req),int vno,PCStr(serv),PCStr(ctype),PCStr(cenc),FileSize leng,int mtime,int exp,PCStr(stat))
+FileSize putHttpMssg(Connection *Conn,FILE *dst,FILE *src,PCStr(req),int vno,PCStr(serv),PCStr(ctype),PCStr(cenc),FileSize leng,time_t mtime,time_t exp,PCStr(stat))
 {	int hlen;
 	FileSize blen;
 	FileSize wcc;

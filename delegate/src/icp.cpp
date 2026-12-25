@@ -371,7 +371,8 @@ static void icp_reply(int sock,ICPpack *qpack,ICPpack *rpack,PCStr(froma),int fr
 	CStr(upath,MAX_PACKSIZE);
 	int port;
 	CStr(cachepath,MAX_PACKSIZE);
-	int ftime,fsize,rsize,psize,fage;
+	time_t ftime;
+	int fsize,rsize,psize,fage;
 	int msglen;
 	CStr(fbuff,MAX_PACKSIZE);
 	CStr(msg,256);

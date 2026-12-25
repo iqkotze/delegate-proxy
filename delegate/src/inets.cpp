@@ -5863,7 +5863,7 @@ static int addrMatchFile(PCStr(file),PCStr(iaddr),PCStr(qmac),PVStr(cmac)){
 	int mi;
 	int len;
 	const char *fname;
-	int fmtime = 0;
+	time_t fmtime = 0;
 	IStr(dfile,256);
 	IStr(xfile,256);
 	IStr(aline,256);

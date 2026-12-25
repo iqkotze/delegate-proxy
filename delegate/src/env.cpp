@@ -422,7 +422,7 @@ int DELEGATE_dumpEnvX(FILE *fp,int genalso,int imPM,int showidx)
  * inporting configuration parameters
  */
 int param_file = -1;
-int param_mtime = 0;
+time_t param_mtime = 0;
 
 void new_param_file(PCStr(path))
 {	FILE *fp;
@@ -489,7 +489,8 @@ void load_params(Connection *Conn)
 {	FILE *fp;
 	CStr(line,1024);
 	CStr(param,1024);
-	int mtime,pid;
+	time_t mtime;
+	int pid;
 
 	if( param_file < 0 )
 		return;

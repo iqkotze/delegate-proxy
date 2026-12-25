@@ -79,7 +79,7 @@ Die Korrekturen betreffen Eingaben, die das Original falsch behandelte.
 
 * Hostmuster mit `*` in der Mitte verlangen, dass der Rest des Musters passt. `www.*.org` trifft `www.example.org`, aber nicht `www.example.com`.
 * Zahlen mit Einheit und große Zahlen laufen nicht mehr über. Werte wie `99999999999999999999` setzen den größten möglichen Wert (Sättigung).
-* Das Einlesen und Ausgeben von Zeitangaben funktioniert über das Jahr 2038 hinaus (`time_t`). Dateizeiten, Zähler und Statistikdateien rechnen intern noch mit 32 Bit.
+* Zeitangaben und Dateizeiten funktionieren über das Jahr 2038 hinaus (`time_t`). Zähler, Statistikdateien und interne Zeitmessungen rechnen noch mit 32 Bit.
 * Datumsangaben aus Threads stimmen auch am 1. Januar und in Schaltjahren.
 * Ein-/Ausgabe-Polling nutzt `poll()` statt `select()`. Dateideskriptoren ab 1024 funktionieren.
 * Lange Base64-, Quoted-Printable- und HTTP-Auth-Daten führen nicht mehr zum Lesen hinter dem Puffer.

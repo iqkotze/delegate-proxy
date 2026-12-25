@@ -131,7 +131,7 @@ typedef struct {
 	UTag	r_acclangs;	/* merged list of Accept-Language for log */
 
 	MStr(	r_clntIfmod,256); /* If-Mod-Since from the  client */
-	int	r_clntIfmodClock; /* its value in int */
+	time_t	r_clntIfmodClock; /* its value as a clock */
 
 	int	r_flushhead;
 	int	r_flushsmall;
@@ -437,10 +437,10 @@ int HTML_put1sY(DGCTX,FILE *fp,PCStr(fmt),PCStr(val));
 int HTML_put1dY(DGCTX,FILE *fp,PCStr(fmt),int iv);
 #define HTML_put1s(fp,fmt,val) HTML_put1sY(Conn,fp,fmt,val)
 #define HTML_put1d(fp,fmt,iv)  HTML_put1dY(Conn,fp,fmt,iv)
-int   putHEAD(Connection *Conn,FILE *tc,int code,PCStr(reason),PCStr(server),PCStr(ctype),PCStr(ccode),FileSize csize,int mtime,int expire);
-int   putHttpHeader1X(Connection *Conn,FILE *tc,int vno,PCStr(server),PCStr(type),PCStr(encoding),FileSize  size,int mtime,int expire,PCStr(status));
-FileSize putHttpMssg(Connection *Conn,FILE *dst,FILE *src,PCStr(req),int vno,PCStr(serv),PCStr(ctype),PCStr(cenc),FileSize leng,int mtime,int exp,PCStr(stat));
-int   HTTP_putHeader(Connection *Conn,FILE *tc,int vno,PCStr(type),FileSize size,int mtime);
+int   putHEAD(Connection *Conn,FILE *tc,int code,PCStr(reason),PCStr(server),PCStr(ctype),PCStr(ccode),FileSize csize,time_t mtime,time_t expire);
+int   putHttpHeader1X(Connection *Conn,FILE *tc,int vno,PCStr(server),PCStr(type),PCStr(encoding),FileSize  size,time_t mtime,time_t expire,PCStr(status));
+FileSize putHttpMssg(Connection *Conn,FILE *dst,FILE *src,PCStr(req),int vno,PCStr(serv),PCStr(ctype),PCStr(cenc),FileSize leng,time_t mtime,time_t exp,PCStr(stat));
+int   HTTP_putHeader(Connection *Conn,FILE *tc,int vno,PCStr(type),FileSize size,time_t mtime);
 int   putSignedMD5(FILE *tc,PCStr(cmd5),PCStr(options));
 int   verifySignedMD5(PCStr(head),PCStr(cmd5),PCStr(options));
 int   HTTP_putData(Connection *Conn,FILE *tc,int vno,PCStr(dataspec));
@@ -511,8 +511,8 @@ FILE *recvDistribution(Connection *Conn,PCStr(cpath),int *updated);
 int   sendDistribution(Connection *Conn,FILE *cachefp,FILE *fs,FILE *tc,PCStr(buff),int leng);
 void  stopDistribution(Connection *Conn,FILE *cachefp,PCStr(cpath));
 void  detachFile(FILE *fp);
-int   HTTP_genLastMod(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath));
-int   HTTP_getLastMod(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath));
+time_t HTTP_genLastMod(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath));
+time_t HTTP_getLastMod(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath));
 
 /*-- COOKIE */
 int   genSessionCookie(Connection *Conn,PVStr(field));

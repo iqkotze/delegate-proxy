@@ -35,7 +35,7 @@ int CountUp(DGC*ctx,PCStr(proto),PCStr(host),int port,PCStr(upath));
 
 void logurl_escapeX(PCStr(src),PVStr(dst),int siz);
 void url_relative(PVStr(relurl),PCStr(absurl),PCStr(baseurl));
-void http_publiclog(Connection *Conn,int rcode,PCStr(ctype),int rsize,int mtime,PCStr(request));
+void http_publiclog(Connection *Conn,int rcode,PCStr(ctype),int rsize,time_t mtime,PCStr(request));
 
 extern int LOG_center;
 extern int HTTP_CKA_MAXREQ;
@@ -58,7 +58,7 @@ void http_logplus(Connection *Conn,char type)
 	}
 }
 
-void http_log(Connection *Conn,PCStr(proto),PCStr(server),int iport,PCStr(req),int rcode,PCStr(ctype),FileSize rsize,int mtime,double ctime,double dtime)
+void http_log(Connection *Conn,PCStr(proto),PCStr(server),int iport,PCStr(req),int rcode,PCStr(ctype),FileSize rsize,time_t mtime,double ctime,double dtime)
 {	Logfile *log;
 	MemFile MemF;
 	MemFile *SMemF = &MemF;
@@ -281,7 +281,7 @@ static int getReferer(Connection *Conn,PCStr(request),PCStr(url),PVStr(referer),
 	return 1;
 }
 
-void http_publiclog(Connection *Conn,int rcode,PCStr(ctype),int rsize,int mtime,PCStr(request))
+void http_publiclog(Connection *Conn,int rcode,PCStr(ctype),int rsize,time_t mtime,PCStr(request))
 {	int code;
 	CStr(url,4096);
 	CStr(buf,4096);

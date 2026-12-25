@@ -93,11 +93,11 @@ static int REM_SIZE;
 static const char *F_TYPE;
 static int F_NAME_NOT;
 static const char *F_NAME;
-static int A_FROM;
-static int A_TILL;
-static int M_FROM;
-static int M_TILL;
-static int NOW;
+static time_t A_FROM;
+static time_t A_TILL;
+static time_t M_FROM;
+static time_t M_TILL;
+static time_t NOW;
 static int CNT;
 
 static int N_DIR;
@@ -556,7 +556,8 @@ static int dir1(PCStr(cwd),PCStr(dir),PCStr(rdir),int dev,int ino,FILE *out,int 
 */
 static int dir1(DA *da,PCStr(cwd),PCStr(dir),PCStr(rdir),int dev,int ino,FILE *out,int *blocks);
 static scanDirFunc find1(PCStr(file),DA *da)
-{	int isdir,mtime,atime,size,blocks,dev,ino;
+{	time_t mtime,atime;
+	int isdir,size,blocks,dev,ino;
 	int cnt;
 	int match,rcode,cblocks;
 	CStr(path,1024);

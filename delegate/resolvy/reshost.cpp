@@ -41,11 +41,11 @@ int gethostbyname_all(PCStr(where),char rwhere[],PCStr(name),int rrc,char *rv[],
 int gethostbynameaddr_file(PCStr(path),PCStr(name),int rrc,char *rv[],PVStr(rb),int byname,PVStr(cname));
 int gethostbynameaddr_nis(PCStr(map),PCStr(domain),PCStr(name),int rrc,char *rv[],PVStr(rb),int byname,PVStr(cname));
 
-int File_mtime(PCStr(path));
+time_t File_mtime(PCStr(path));
 
 typedef struct {
   const	char	*h_path;
-	int	 h_date;
+	time_t	 h_date;
 	int	 h_size;
 	defQStr(h_buff);
 } HostFile;
@@ -825,7 +825,8 @@ EXIT:
 static void readhosts1(PCStr(path),FILE *fp,HostFile *hp)
 {	defQStr(datap); /*alloc*//**/
 	const char *cp;
-	int mtime,peak,leng;
+	time_t mtime;
+	int peak,leng;
 
 	debug(DBG_ANY,"HOSTS: %s\n",path);
 	if( hp->h_path && hp->h_path[0] == '/' ){
@@ -873,7 +874,8 @@ static void readhosts1(PCStr(path),FILE *fp,HostFile *hp)
 
 int gethostbynameaddr_file(PCStr(path),PCStr(name),int rrc,char *rv[],xPVStr(rb),int byname,PVStr(cname))
 {	FILE *fp;
-	int now,ac;
+	time_t now;
+	int ac;
 	HostFile *hp;
 	const char *lp;
 	int leng;

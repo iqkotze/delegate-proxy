@@ -84,12 +84,12 @@ typedef struct {
 #define OP_EXTRACT	5	/* x */
 #define OP_EDIT		6	/* e (private extension) */
 
-static void itoo(PVStr(str),int siz,int val)
+static void itoo(PVStr(str),int siz,time_t val)
 {
 	CStr(fmt,32);
 	CStr(buf,32);
-	sprintf(fmt,"%%0%do",siz-1);
-	sprintf(buf,fmt,val);
+	sprintf(fmt,"%%0%dllo",siz-1);
+	sprintf(buf,fmt,(long long)val);
 	strncpy(str,buf,siz);
 }
 static int headsum(HBlock *hbp)
@@ -158,7 +158,8 @@ void tar_add(FILE *tfp,FILE *msg,PCStr(dir),const char *files[])
 	int rem,rcc;
 	CStr(link1,1024);
 	char type1;
-	int mode1,uid1,gid1,mtime1;
+	int mode1,uid1,gid1;
+	time_t mtime1;
 	CStr(path,1024);
 
 	hp = &head.dbuf;

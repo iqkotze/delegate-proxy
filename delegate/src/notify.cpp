@@ -33,7 +33,7 @@ History:
 #include "file.h"
 
 int putAbortLog(FILE *fp);
-extern int START_TIME;
+extern time_t START_TIME;
 void sendmail1(Connection *Conn,PCStr(to),PCStr(from),FILE *afp,FILE *log);
 void putBackTrace(FILE *out);
 FILE *curLogFp();

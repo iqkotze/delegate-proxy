@@ -1781,7 +1781,7 @@ void NonceKey(PVStr(key))
 	}
 	skey[0] = 0;
 	if( fp = fopen(path,"r") ){
-		sprintf(skey,"%d.%d.",File_ctime(dir),File_mtime(path));
+		sprintf(skey,"%lld.%lld.",(long long)File_ctime(dir),(long long)File_mtime(path));
 		Xfgets(TVStr(skey),sizeof(skey)-strlen(skey),fp);
 		fclose(fp);
 	}

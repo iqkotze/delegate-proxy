@@ -102,11 +102,11 @@ tools/docker-build.sh gcc16 release
 
 ## Tests
 
-`ctest` führt 259 Tests aus.
+`ctest` führt 262 Tests aus.
 
 | Gruppe | Anzahl | Aufruf |
 |---|---|---|
-| Unit-Tests (GoogleTest) | 220 | `ctest --test-dir build/debug -L unit` |
+| Unit-Tests (GoogleTest) | 223 | `ctest --test-dir build/debug -L unit` |
 | TLS gegen echtes OpenSSL | 22 | `ctest --test-dir build/debug -L tls` |
 | Konfigurationsbeispiele | 13 | `ctest --test-dir build/debug -L examples` |
 | Installation | 2 | `ctest --test-dir build/debug -L install` |

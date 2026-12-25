@@ -60,7 +60,7 @@ extern int RESOLV_UNKNOWN;
 extern int SCRIPT_UNKNOWN;
 
 void putWinStatus(PCStr(fmt),...);
-extern int DGEXE_DATE;
+extern time_t DGEXE_DATE;
 extern int DGEXE_SIZE;
 extern int DGEXE_MD532;
 int exeMD5(FILE *fp,MD5 *md5,PVStr(amd5),int silent);
@@ -98,20 +98,21 @@ void setup_exeid(Connection *Conn){
 	DGEXE_DATE = File_mtime(path);
 	DGEXE_SIZE = File_size(path);
 	ino = File_ino(path);
-	sprintf(sk,"%d.%d.%d.%s",DGEXE_DATE,DGEXE_SIZE,ino,path);
+	sprintf(sk,"%lld.%d.%d.%s",(long long)DGEXE_DATE,DGEXE_SIZE,ino,path);
 
 	sprintf(idpath,"${ADMDIR}/exeid/%08X",strCRC32(path,strlen(path)));
 	substFile(idpath);
 	if( mfp = dirfopen("exeid",AVStr(idpath),"r+") ){
-	    int eino,date,size,crc;
-	    eino = date = size = crc = 0;
+	    int eino,size,crc;
+	    time_t date = 0;
+	    eino = size = crc = 0;
 	    if( file_mtime(fileno(mfp)) < DGEXE_DATE ){
 		/* info. of old executable */
 	    }else
 	    if( fgets(eei,sizeof(eei),mfp) != NULL ){
 		len = adecrypty(sk,strlen(sk),eei,strlen(eei),ei);
 		if( 0 < len ){
-			sscanf(ei,"%X %X %X %X\n",&eino,&date,&size,&crc);
+			sscanf(ei,"%X %lX %X %X\n",&eino,(unsigned long*)&date,&size,&crc);
 			if( date == DGEXE_DATE && size == DGEXE_SIZE ){
 				DGEXE_MD532 = crc;
 			}
@@ -158,8 +159,8 @@ void setup_exeid(Connection *Conn){
 		if( !silent )
 		fprintf(stderr,"** checking DONE (took %.3f seconds)\n",
 			Time()-Start);
-		sprintf(ei,"%X %X %X %X %s",
-			ino,DGEXE_DATE,DGEXE_SIZE,DGEXE_MD532,path);
+		sprintf(ei,"%X %llX %X %X %s",
+			ino,(long long)DGEXE_DATE,DGEXE_SIZE,DGEXE_MD532,path);
 		aencrypty(sk,strlen(sk),ei,strlen(ei),eei);
 		fprintf(mfp,"%s\n",eei);
 	}

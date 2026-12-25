@@ -31,7 +31,7 @@ History:
 
 #define FPRINTF		leng += Fprintf
 
-extern int START_TIME1;
+extern time_t START_TIME1;
 
 typedef struct {
   const char *m_name;
@@ -465,7 +465,7 @@ int verifySignedMD5(PCStr(head),PCStr(cmd5),PCStr(options)){
 }
 
 int CTX_asproxy(Connection *Conn);
-int putHEAD(Connection *Conn,FILE *tc,int code,PCStr(reason),PCStr(server),PCStr(ctype),PCStr(ccode),FileSize csize,int mtime,int expire)
+int putHEAD(Connection *Conn,FILE *tc,int code,PCStr(reason),PCStr(server),PCStr(ctype),PCStr(ccode),FileSize csize,time_t mtime,time_t expire)
 {	int leng;
 	CStr(date,128);
 	CStr(serverb,128);
@@ -575,7 +575,7 @@ int putHEAD(Connection *Conn,FILE *tc,int code,PCStr(reason),PCStr(server),PCStr
 }
 int genHEADX(Connection *Conn,FILE *tc,int code,PCStr(reason),int cleng)
 {	int leng;
-	int expire;
+	time_t expire;
 
 	expire = -1;
 	switch( code ){
@@ -594,7 +594,7 @@ int genHEADX(Connection *Conn,FILE *tc,int code,PCStr(reason),int cleng)
 	return leng;
 }
 
-int putHttpHeader1X(Connection *Conn,FILE *tc,int vno,PCStr(server),PCStr(type),PCStr(encoding),FileSize  size,int mtime,int expire,PCStr(status))
+int putHttpHeader1X(Connection *Conn,FILE *tc,int vno,PCStr(server),PCStr(type),PCStr(encoding),FileSize  size,time_t mtime,time_t expire,PCStr(status))
 {	int leng = 0;
 	int code;
 	const char *sp;
@@ -624,20 +624,20 @@ leng = putHEAD(Conn,tc,code,reason,server,type,encoding,size,mtime,expire);
 	FPRINTF(tc,"\r\n");
 	return leng;
 }
-int putHttpHeader1(Connection *Conn,FILE *tc,PCStr(server),PCStr(type),PCStr(encoding),FileSize size,int expire)
+int putHttpHeader1(Connection *Conn,FILE *tc,PCStr(server),PCStr(type),PCStr(encoding),FileSize size,time_t expire)
 {
 return
 putHttpHeader1X(Conn,tc,100,server,type,encoding,size, -1,     expire,NULL);
 }
-int putHttpHeaderV(Connection *Conn,FILE *tc,int vno,PCStr(server),PCStr(type),PCStr(encoding),int size,int lastmod,int expire)
+int putHttpHeaderV(Connection *Conn,FILE *tc,int vno,PCStr(server),PCStr(type),PCStr(encoding),int size,time_t lastmod,time_t expire)
 {
 return
 putHttpHeader1X(Conn,tc,vno,server,type,encoding,size,lastmod, expire,NULL);
 }
 
 int get_builtin_MADE_TIME();
-int HTTP_putHeader(Connection *Conn,FILE *tc,int vno,PCStr(type),FileSize size,int mtime)
-{	int lastmod;
+int HTTP_putHeader(Connection *Conn,FILE *tc,int vno,PCStr(type),FileSize size,time_t mtime)
+{	time_t lastmod;
 
 	if( vno < 100 ){
 		sv1log("No header put: client is HTTP %d.%d\n",
@@ -2037,7 +2037,7 @@ int HTTP_ContLengOk(FILE *cachefp)
 	fseek(cachefp,off,0);
 	return ok;
 }
-int HTTP_getLastModInCache(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath))
+time_t HTTP_getLastModInCache(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath))
 {	FILE *hfp;
 	int off;
 	const char *found;
@@ -2063,8 +2063,8 @@ int HTTP_getLastModInCache(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath))
 	}
 	return 0;
 }
-int HTTP_genLastMod(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath))
-{	int ncdate;
+time_t HTTP_genLastMod(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath))
+{	time_t ncdate;
 
 	if( cachefp )
 		ncdate = file_mtime(fileno(cachefp));
@@ -2074,8 +2074,8 @@ int HTTP_genLastMod(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath))
 	sv1log("generated Last-Modified[%x]: %s\n",p2i(cachefp),scdate);
 	return ncdate;
 }
-int HTTP_getLastMod(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath))
-{	int ncdate;
+time_t HTTP_getLastMod(PVStr(scdate),int size,FILE *cachefp,PCStr(cpath))
+{	time_t ncdate;
 
 	if( ncdate = HTTP_getLastModInCache(AVStr(scdate),size,cachefp,cpath) )
 		return ncdate;
@@ -2310,7 +2310,7 @@ int HTTP_proxyAuthorized(Connection *Conn,PCStr(req),PCStr(fields),int pauth,FIL
 }
 
 
-int ClientIfModClock(Connection *Conn)
+time_t ClientIfModClock(Connection *Conn)
 {
 	return	ClntIfModClock;
 }

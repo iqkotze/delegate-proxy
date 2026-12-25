@@ -117,7 +117,7 @@ void HTSWputControlCookie(FILE *tc,HtSwitch *sw,PCStr(path),PCStr(nkey))
 	sv1log("Set-Cookie: %s\n",setcookie);
 	fprintf(tc,"Set-Cookie: %s\r\n",setcookie);
 }
-extern int START_TIME;
+extern time_t START_TIME;
 int HTSWmyid(){
 	int myid;
 	myid = START_TIME % 10000;

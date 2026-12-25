@@ -23,7 +23,7 @@ History:
 #include "vsocket.h" /* <sys/time.h> for timeval of utimes() */
 #include <ctype.h>
 
-int set_utimes(PCStr(path),int atime,int mtime)
+int set_utimes(PCStr(path),time_t atime,time_t mtime)
 {	FileStat st;
 	struct timeval tv[2]; /**/
 
@@ -43,11 +43,12 @@ int set_utimes(PCStr(path),int atime,int mtime)
 	return utimes(path,tv);
 }
 
-int Futimes(int fd,int as,int au,int ms,int mu);
+int Futimes(int fd,time_t as,int au,time_t ms,int mu);
 int INHERENT_futimes();
-int set_futimes(int fd,int atime,int mtime){
+int set_futimes(int fd,time_t atime,time_t mtime){
 	FileStat st;
-	int as,au,ms,mu;
+	time_t as,ms;
+	int au,mu;
 	int rcode;
 
 	if( fstat(fd,&st) != 0 )
@@ -135,7 +136,7 @@ FileSize Ltell(int fd){
 	off = lseek(fd,0,1);
 	return off;
 }
-void ftouch(FILE *fp,int time)
+void ftouch(FILE *fp,time_t time)
 {	int off;
 
 	off = ftell(fp);
@@ -146,7 +147,7 @@ void ftouch(FILE *fp,int time)
 	Ftruncate(fp,0,1);
 	fseek(fp,off,0);
 }
-void File_touch(PCStr(path),int clock)
+void File_touch(PCStr(path),time_t clock)
 {	FILE *fp;
 
 	if( fp = fopen(path,"a") ){
@@ -157,7 +158,7 @@ void File_touch(PCStr(path),int clock)
 
 int touch_main(int ac,const char *av[]){
 	FileSize size = 0;
-	int clock = -1;
+	time_t clock = -1;
 	int fd = fileno(stdout);
 	int orand = 0;
 	int ai;
@@ -169,7 +170,7 @@ int touch_main(int ac,const char *av[]){
 		if( a1[0] == '+' ){
 			if( a1[1] == 0 )
 				clock = time(0);
-			else	clock = atoi(a1+1);
+			else	clock = atoll(a1+1);
 		}else
 		if( a1[0] == '-' ){
 			if( isdigit(a1[1]) ){

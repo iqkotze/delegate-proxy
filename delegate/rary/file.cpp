@@ -72,7 +72,7 @@ int FS_withSymlink(){ return 0; }
 #define S_ISDIR(m)  (((m)&S_IFMT) == S_IFDIR)
 #endif
 
-int File_stats(PCStr(path),int link,int *mode,int *uid,int *gid,int *size,int *mtime)
+int File_stats(PCStr(path),int link,int *mode,int *uid,int *gid,int *size,time_t *mtime)
 {	FileStat st;
 	int code;
 
@@ -112,14 +112,14 @@ int File_isreg(PCStr(path))
 		return S_ISREG(st.st_mode);
 	else	return 0;
 }
-int File_ctime(PCStr(path))
+time_t File_ctime(PCStr(path))
 {	FileStat st;
 
 	if( stat(path,&st) == 0 )
 		return st.st_ctime;
 	else	return -1;
 }
-int File_mtime(PCStr(path))
+time_t File_mtime(PCStr(path))
 {	FileStat st;
 
 	if( stat(path,&st) == 0 )
@@ -898,7 +898,7 @@ int file_size(int fd)
 		return stat.st_size;
 	else	return -1;
 }
-int file_mtime(int fd)
+time_t file_mtime(int fd)
 {	FileStat stat;
 
 	if( fstat(fd,&stat) == 0 )
