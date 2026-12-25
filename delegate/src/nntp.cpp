@@ -542,10 +542,10 @@ typedef struct _Server {
 
 	LCache	  ns_Lists[4]; /**/
 
-	int	  ns_OPENtime;
-	int	  ns_POSTtime;
-	int	  ns_LISTtime;
-	int	  ns_lastGROUP;
+	time_t	  ns_OPENtime;
+	time_t	  ns_POSTtime;
+	time_t	  ns_LISTtime;
+	time_t	  ns_lastGROUP;
 	time_t	  ns_posted;
 	NgMount	**ns_mounts;
   const	char	 *ns_curgroupR;
@@ -1656,7 +1656,7 @@ static FILE *make_DELTA_LIST(FILE *cur)
 
 static void putLISTcache(NewsServer *ns,int si,int li,FILE *tmp,FILE *cachefp,int private_cache)
 {	int rcode,cc;
-	int start,emsec;
+	int emsec; time_t start;
 	const char *cpath;
 	int lkfd;
 	int updating_shared;
@@ -2152,7 +2152,7 @@ LCisprivate(ns,li),LCtimeoff(ns,li),(long long)LCorigmtime(ns,li),LCpath(ns,li))
 
 	fputs(msg,tc);
 	if( fatal == 0 ){
-		int cc,start;
+		int cc; time_t start;
 
 		Ftruncate(tmp1,0,1);
 		fflush(tmp1);
@@ -4405,7 +4405,7 @@ static int cancelled_article(NewsServer *ns,FILE *afp,PCStr(group),PCStr(com),PC
 {	int age;
 	int anum;
 	CStr(resp,1024);
-	int last;
+	time_t last;
 
 	if( afp == NULL )
 		return 0;
@@ -4447,7 +4447,7 @@ static void NNTPrelay_request(Connection *Conn,Session *Sp,NewsClient *nc,int ns
 	FILE *tc = nc->nc_wfp;
 	FILE *fc = nc->nc_rfp;
 	FILE *fps[1+NSERVER],*afp;
-	int si,nact,ri,nready,rdv[1+NSERVER],siv[1+NSERVER],pollstart;
+	int si,nact,ri,nready,rdv[1+NSERVER],siv[1+NSERVER]; time_t pollstart;
 	CStr(com,128);
 	CStr(arg,128);
 	const char *dp;
@@ -4587,7 +4587,7 @@ static void NNTPrelay_request(Connection *Conn,Session *Sp,NewsClient *nc,int ns
 
 		pollstart = time(0);
 		for(;;){
-			int timeout1,start,elapsed,idle;
+			int timeout1,elapsed,idle; time_t start;
 
 			if( initialized )
 				timeout1 = 10*1000;
@@ -5215,7 +5215,7 @@ void cached_nntpserver(Connection *Conn,FILE *in,FILE *out,PCStr(server))
 	CStr(opening,1024);
 	CStr(msg,0x2000);
 	int nready;
-	int pollstart;
+	time_t pollstart;
 
 	minit_nntp();
 	Xsscanf(server,"%[^:]:%d",AVStr(host),&port);
@@ -6561,7 +6561,7 @@ static int makeXOVER(int nsid,PCStr(group),int anum,PVStr(line),int size)
 
 void NNTP_XOVER(FILE *fc,FILE *tc,int nsid,PCStr(group),PCStr(arg))
 {	int anum1,anum2,anum;
-	int now,lastflush;
+	time_t lastflush,now;
 	NewsServer *ns;
 	CStr(xover,0x4000);
 	CStr(xxover,0x4000);
@@ -7287,7 +7287,7 @@ static void NNTP_CACHE(NewsServer *ns,NewsClient *nc,PCStr(group),PCStr(com),PCS
 	CStr(cpath,1024);
 	FILE *afp;
 	int cnt,cached;
-	int lastgot;
+	time_t lastgot;
 
 	subcom[0] = subarg[0] = 0;
 	Xsscanf(arg,"%s %[^\r\n]",AVStr(subcom),AVStr(subarg));
@@ -8178,12 +8178,12 @@ static int relayLIST(FILE *tci,FILE *tc,int dofilter){
  * to the server initiated by NEWGROUPS.
  */
 static int updateNEWGROUPS(NewsServer *ns,PCStr(qdates),int ngop){
-	int qdate;
+	time_t qdate;
 	FILE *dfp;
 	IStr(path,1024);
 	IStr(cdates,1024);
 	int age = -1;
-	int cdate = -1; /* known "not-modified-since" of NEWGROUPS */
+	time_t cdate = -1; /* known "not-modified-since" of NEWGROUPS */
 	int rcode = -1;
 	int Lexpire = UPACT_SOME;
 	int update; /* to be updated for TO_UPDATE and GOT_EMPTY */
@@ -8218,7 +8218,7 @@ static int updateNEWGROUPS(NewsServer *ns,PCStr(qdates),int ngop){
 		if( qdate < cdate ) update = 22; else
 		if( Lexpire < age ) update = 23;
 		if( update ){
-			TRACE("## NGRP empty Q-%X C=%X\n",qdate,cdate);
+			TRACE("## NGRP empty Q-%llX C=%llX\n",(long long)qdate,(long long)cdate);
 			fprintf(dfp,"%s\r\n",qdates);
 			Ftruncate(dfp,0,1);
 		}
@@ -8226,14 +8226,14 @@ static int updateNEWGROUPS(NewsServer *ns,PCStr(qdates),int ngop){
 	    case NGOP_GOT_UPDATE:
 		if( cdate < qdate ){
 			/* "not-modified-since" has become unknown */
-			TRACE("## NGRP updated Q-%X C=%X\n",qdate,cdate);
+			TRACE("## NGRP updated Q-%llX C=%llX\n",(long long)qdate,(long long)cdate);
 			Ftruncate(dfp,0,0);
 			update = 30;
 		}
 		break;
 	}
-	TRACE("## NGRP %d %d age=%d update=%d Q[%s]%X C[%s]%X %s\n",ngop,
-		ns->ns_NEWGROUPS_gen,age,update,qdates,qdate,cdates,cdate,path);
+	TRACE("## NGRP %d %d age=%d update=%d Q[%s]%llX C[%s]%llX %s\n",ngop,
+		ns->ns_NEWGROUPS_gen,age,update,qdates,(long long)qdate,cdates,(long long)cdate,path);
 	fflush(dfp);
 	return rcode;
 }

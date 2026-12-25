@@ -47,19 +47,19 @@ void send_syslogX(PCStr(lclass),PCStr(log));
 /*
 void LOG_makeTime(MemFile *MemF,int now,int usec);
 */
-void LOG_makeTime(PVStr(buf),int now,int usec);
+void LOG_makeTime(PVStr(buf),time_t now,int usec);
 int getLockFile(PCStr(dir),PCStr(file),PVStr(lkpath));
 /*
 void xferlog(PVStr(log),int start,PCStr(chost),int size,PCStr(path),int bin,int in, int anon,PCStr(user),PCStr(auser));
 */
-void xferlog(PVStr(log),int start,PCStr(chost),FileSize rsize,FileSize size,PCStr(md5),PCStr(path),int bin,int in, int anon,PCStr(user),PCStr(auser));
+void xferlog(PVStr(log),time_t start,PCStr(chost),FileSize rsize,FileSize size,PCStr(md5),PCStr(path),int bin,int in, int anon,PCStr(user),PCStr(auser));
 void loglog(PCStr(fmt),...);
 
 Logfile *LOG_create(PCStr(proto),PCStr(filters),PCStr(logform),PCStr(pathform),PCStr(mode),int dolock);
 
 void BeforeExit();
 void LOG_write(Logfile *LogF,PCStr(str),int leng);
-static void LOG_flush(Logfile *logF,int now);
+static void LOG_flush(Logfile *logF,time_t now);
 static int fputlog(int flags,PCStr(str),FILE *fp);
 static void FatalTraceLog(PCStr(which),PCStr(fmt),...);
 void lputLog(PCStr(sel),Logfile *logF,PCStr(fmt),...);
@@ -400,7 +400,7 @@ static int doUDPlog(PCStr(wh),PCStr(sel)){
 }
 int sendLog(int sock,PCStr(str),int len);
 static void putUDPlog(PCStr(wh),PCStr(sel),PCStr(str),int len){
-	int now;
+	time_t now;
 
 	if( lNOUDPLOG() ){
 		return;
@@ -411,8 +411,8 @@ static void putUDPlog(PCStr(wh),PCStr(sel),PCStr(str),int len){
 	now = time(0);
 	if( lPUTUDPLOG() < now ){
 		if( lLOGCTRL() ){
-			fprintf(stderr,"[%u] disabled UDPLOG: %d<%d\n",
-				getpid(),lPUTUDPLOG(),now);
+			fprintf(stderr,"[%u] disabled UDPLOG: %lld<%lld\n",
+				getpid(),(long long)lPUTUDPLOG(),(long long)now);
 		}
 		lPUTUDPLOG() = 0;
 		return;
@@ -529,7 +529,7 @@ static void Lclose(Logfile *logF)
 		locked_fclose(logF);
 	logF->l_fp = NULL;
 }
-static int closeAgedLog1(Logfile *Logf,int now)
+static int closeAgedLog1(Logfile *Logf,time_t now)
 {
 	if( Logf != NULL )
 	if( LOGFILE_ACTIVE(Logf->l_fp) )
@@ -549,7 +549,7 @@ LOG_putTime(Logf->l_fp);
 	return 0;
 }
 
-static void substDate1(PVStr(file),PVStr(link),PCStr(tag),int date)
+static void substDate1(PVStr(file),PVStr(link),PCStr(tag),time_t date)
 {
 	refQStr(fdp,file); /**/
 	refQStr(ldp,link);
@@ -579,7 +579,7 @@ static void substDate1(PVStr(file),PVStr(link),PCStr(tag),int date)
 		}
 	}
 }
-static int substDate(PVStr(file),PVStr(link),int now,int start)
+static int substDate(PVStr(file),PVStr(link),time_t now,time_t start)
 {
 	strcpy(link,file);
 	substDate1(AVStr(file),AVStr(link),"[date+",now);
@@ -603,8 +603,8 @@ int StrSubstDateX(PVStr(str),PVStr(cur))
  */
 #define AGEBYINC 0
 static int xdate[] = { 60, 60, 24, 7, 0 };
-static int valid_until(PCStr(filefmt),int now)
-{	int until,step,stepi;
+static time_t valid_until(PCStr(filefmt),time_t now)
+{	int step,stepi; time_t until;
 	CStr(file1,PATHLENG);
 	CStr(file2,PATHLENG);
 	CStr(current,PATHLENG);
@@ -772,7 +772,7 @@ static FILE *open_logtmpfile(Logfile *Logf,int istmp,PCStr(form),PCStr(mode),PCS
 	CStr(vardir,PATHLENG);
 	CStr(logdir,PATHLENG);
 	CStr(tmpdir,PATHLENG);
-	int now;
+	time_t now;
 	int linked;
 	FILE *fp;
 	CStr(lkpath,PATHLENG);
@@ -1141,7 +1141,7 @@ void LOG_printf(Logfile *logF,PCStr(fmt),...)
 	LOG_write(logF,msg,strlen(msg));
 }
 
-static void LOG_flush(Logfile *logF,int now)
+static void LOG_flush(Logfile *logF,time_t now)
 {	FILE *fp;
 	int rcode;
 
@@ -1166,7 +1166,7 @@ static void LOG_flush(Logfile *logF,int now)
 void LOG_flushall()
 {	int li;
 	Logfile *logF;
-	int now;
+	time_t now;
 
 	now = time(0);
 	for( li = 0; li < numLogFiles; li++ ){
@@ -1177,7 +1177,7 @@ void LOG_flushall()
 void LOG_closeall()
 {	int li;
 	Logfile *logF;
-	int now;
+	time_t now;
 
 	now = time(0);
 	for( li = 0; li < numLogFiles; li++ ){
@@ -1223,7 +1223,7 @@ void reopenLogFile()
 		}
 	}
 }
-FILE *openLogFile(int now)
+FILE *openLogFile(time_t now)
 {
 	if( LogF0.l_filters == NULL ){
 		/* temporary registration to be found in LOG_which... */
@@ -1324,7 +1324,7 @@ int logTimeout()
 	return timeout;
 }
 void LOG_checkAged(int renew)
-{	int now;
+{	time_t now;
 	int checknow;
 	int li;
 	Logfile *logF;
@@ -1418,7 +1418,7 @@ void put_publiclog(PCStr(sel),PCStr(fmt),...)
 typedef struct {
 	defQStr(L_buff);
 	int	 size;
-	int	 sec;
+	time_t	 sec;
 	int	 usec;
 } Larg;
 /*
@@ -1612,7 +1612,7 @@ void lputLog(PCStr(sel),Logfile *logF,PCStr(fmt),...)
 void lputLogX(PCStr(sel),Logfile *logF,PCStr(fmt),...)
 {	CStr(vmsg,LINESIZE);
 	Larg larg;
-	int now;
+	time_t now;
 	FILE *locked = 0;
 	VARGS(14,fmt);
 
@@ -1681,7 +1681,7 @@ EXIT:
 
 static void FatalTraceLog(PCStr(which),PCStr(fmt),...)
 {	int LF_which;
-	int now,usec;
+	int usec; time_t now;
 	MemFile MemF;
 	CStr(msg,LINESIZE);
 	VARGS(14,fmt);
@@ -2121,7 +2121,7 @@ int restart_server(FILE *dst)
 /*
 void ftp_xferlog(int start,PCStr(chost),int size,PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser),PCStr(cstat))
 */
-void ftp_xferlog(int start,PCStr(chost),FileSize rest,FileSize size,PCStr(md5),PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser),PCStr(cstat))
+void ftp_xferlog(time_t start,PCStr(chost),FileSize rest,FileSize size,PCStr(md5),PCStr(path),int bin,int in,int anon,PCStr(user),PCStr(auser),PCStr(cstat))
 {	Logfile *LogF;
 	CStr(log,LINESIZE);
 
@@ -2374,7 +2374,7 @@ int countUp(PCStr(file),int istmp,int op,int pid,long *lmtime,xPVStr(path))
 	CStr(line,128);
 	FILE *fp;
 	int xpid,pids[MAX_CLPROCS],count,px;
-	int now;
+	time_t now;
 	IStr(buf,4*1024);
 
 	if( path == NULL ){
@@ -2430,7 +2430,7 @@ int countUp(PCStr(file),int istmp,int op,int pid,long *lmtime,xPVStr(path))
 			if( op == DECCNT ) count--; else
 			if( op == CLRCNT ) count=0;
 			fseek(fp,0,0);
-			fprintf(fp,"%d %d\n",count,now);
+			fprintf(fp,"%d %lld\n",count,(long long)now);
 			fflush(fp);
 			Ftruncate(fp,0,1);
 		}else{
@@ -2641,7 +2641,7 @@ void Finish(int code)
 }
 const char *FinishFile = "";
 int FinishLine = 0;
-int in_exit;
+time_t in_exit;
 void FinishX(PCStr(F),int L,int code)
 {
 	FinishFile = F;
@@ -2861,7 +2861,7 @@ int local_lockTO(int ex,PCStr(path),FILE *fp,int timeout,int *elapsedp,int *lkfd
 
 static FILE *_flog;
 void flog(PCStr(fmt),...){
-	int now,usec;
+	int usec; time_t now;
 	CStr(ts,32);
 	VARGS(8,fmt);
 
@@ -2907,7 +2907,7 @@ int matchHostSetX(const char *hostset,VAddr *ahost,VAddr *hosti,VAddr *mask,int 
 	hostSetPath(AVStr(path),hostset,addr);
 	if( File_is(path) ){
 		if( expire != 0 ){
-			int mtime;
+			time_t mtime;
 			mtime = File_mtime(path);
 			if( mtime+expire < time(NULL) ){
 				return 0;

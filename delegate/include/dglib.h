@@ -281,7 +281,7 @@ void  stopStickyServer(PCStr(why));
 int   fromInetd();
 int   timeoutWait(int to);
 int   spawnv_self1(int aac,const char *aav[]);
-int   DELEGATE_session_sched_execute(int now,iFUNCP callback,void *Conn);
+time_t DELEGATE_session_sched_execute(time_t now,iFUNCP callback,void *Conn);
 
 const char *DeleGateId();
 const char *DELEGATE_ver();
@@ -293,7 +293,7 @@ const char *DELEGATE_copyright();
 const char *DELEGATE_homepage();
 const char *DELEGATE_Distribution();
 void  DELEGATE_sigFATAL(int sig);
-int   DELEGATE_sched_execute(int now,iFUNCP callback,void *Conn);
+time_t DELEGATE_sched_execute(time_t now,iFUNCP callback,void *Conn);
 
 /* COMMAND LINE PARAMETER AND STARTUP SCRIPT */
 void  DELEGATE_pushEnv(PCStr(name),PCStr(value));

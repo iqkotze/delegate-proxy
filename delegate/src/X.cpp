@@ -1421,7 +1421,7 @@ struct _MuxCtx *mc_parent;  /* the Mux wrapping this Mux */
 	int	mc_doupTerse;
 	int	mc_holdonNX;/* alive even without active connections */
 	int	mc_ClntHOLDONNX;/* HOLDONNX from client (forwarded) */
-	int	mc_timeoutNX; /* timeout of NX by HOLDONNX */
+	time_t	mc_timeoutNX; /* timeout of NX by HOLDONNX */
 
 	PortMaps mc_portmap;
 	PortMap1 mc_pmap_dns;
@@ -2774,8 +2774,7 @@ STX_yy,GatewayFlags&GW_IS_YYSHD,GatewayFlags&GW_IS_YYSHD_YYM);
 static int actCony(MuxCtx *Mc,int free);
 static int waitendYY(Connection *Conn,PCStr(wh),int timeout){
 	int ri;
-	int start;
-	int endt;
+	time_t start,endt;
 	int mi;
 	MuxCtx *Mc;
 	int nact;
@@ -5618,7 +5617,7 @@ static int recvPack(MuxCtx *Mc,Cony *Ci,char *bp,MuxMssg *mx,int *ilen){
 		}else
 		if( MxClntHOLDONNX ){
 			sv1log("--Y%d recv=%d peer Shut in HOLDONNX (%d %d) %s:%d\n",
-				MxId,rcc,MxClntHOLDONNX,time(0)-MxTimeoutNX,
+				MxId,rcc,MxClntHOLDONNX,ll2i(time(0)-MxTimeoutNX),
 				MxYYhost,MxYYport);
 		}else
 		if( resume(Mc,Ci) == 0 ){
@@ -8116,7 +8115,7 @@ int yyMUXrelay(MuxCtx *Mc,int acc,int fromcl,int tocl,int xcl,int fromsv,int tos
 		}
 		if( MxTimeoutNX ){
 			if( MxTimeoutNX < time(0) ){
-				sv1log("--Y%d timeoutNX %u %u\n",MxId,time(0),MxTimeoutNX);
+				sv1log("--Y%d timeoutNX %lld %lld\n",MxId,(long long)time(0),(long long)MxTimeoutNX);
 				MxTimeoutNX = 0;
 				yyShutting(Mc,YS_NOACTS,"timeoutNX");
 				sendSHUT(Mc);
@@ -8212,9 +8211,9 @@ delTid(Mc);
 				goto NEXT;
 			}
 			whexit = "NoReady";
-			sv1log("##Y%d rdy=%d/%d err=%d SIGPIPE=%d/%X/%X SIG=%d shut=%X NX=%u\n",
+			sv1log("##Y%d rdy=%d/%d err=%d SIGPIPE=%d/%X/%X SIG=%d shut=%X NX=%lld\n",
 				MxId,nready,fdc,serrno,yy_nsigPIPE,PRTID(yy_tidPIPE),TID,
-				yy_gotSIG,MxShutting,MxTimeoutNX);
+				yy_gotSIG,MxShutting,(long long)MxTimeoutNX);
 			if( nready < 0 && serrno == EINTR ){
 				/* should be nready <= 0 ? */
 				continue;

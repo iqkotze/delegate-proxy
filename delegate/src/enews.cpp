@@ -501,7 +501,7 @@ int ENEWS_post(PVStr(stat),FILE *afp,PCStr(agroup),PCStr(asubj),PCStr(afrom))
 	CStr(msgid,LINESIZE);
 	CStr(localid,512);
 	CStr(host,LINESIZE);
-	int now,Lines,Bytes,Sum,Xor,xorx;
+	int Lines,Bytes,Sum,Xor,xorx; time_t now;
 	CStr(Date,128);
 	CStr(line,LINESIZE);
 	CStr(actline,1024);

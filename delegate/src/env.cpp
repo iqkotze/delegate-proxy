@@ -1171,7 +1171,7 @@ void setLogTimeFmt(PCStr(fmt)){
 }
 int getSessionThreadInfo(int agid,int *serno,int *reqno,int *svreu,Connection **Conn);
 int getthreadserno(int tid,int *reqno);
-void LOG_makeTime(PVStr(buf),int now,int usec){
+void LOG_makeTime(PVStr(buf),time_t now,int usec){
 	refQStr(bp,buf);
 	CStr(tms,64);
 

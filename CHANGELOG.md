@@ -38,6 +38,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Behoben
 - Dateizeiten nach 2038 stimmen in `Last-Modified`, `If-Modified-Since`, Cacheprüfung, FTP, NNTP, SSI und beim Kopieren (#3) (`bugfix/file-times`)
+- `CRON` führt Aktionen auch nach 2028 aus, Zeitstempel und Dateinamen der Logs, Anmeldungen, Ablaufzeiten von `SCREEN` und Zeitüberwachungen stimmen auch nach 2038 (#3) (`bugfix/absolute-times`)
 - Kalenderrechnung mit voller gregorianischer Schaltjahrregel und 64-Bit-Zeit, in Threads keine falschen Tage mehr am 1. Januar und ab dem 29. Februar in Schaltjahren, Host-, DNS- und Seitencache rechnen mit `time_t` (#3) (`bugfix/time64`)
 - Test `Limits.MeminfoDoesNotOverflowAbove2GB` schlägt nicht mehr fehl, wenn sich der freie Speicher zwischen zwei Messungen ändert (`bugfix/limits-test-race`)
 - `ARPCONF=cache-size` setzt jetzt die Cachegröße statt der Gültigkeitsdauer (#1) (`bugfix/arpconf-cache-size`)

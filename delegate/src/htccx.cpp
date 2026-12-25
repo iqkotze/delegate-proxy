@@ -180,7 +180,7 @@ CCXlog("{C} ---- [%s] head guessed[%s]\n",InCharset,xch?xch:"?");
 		CStr(params,1024);
 		CStr(path,1024);
 		CStr(ex,64);
-		int exp;
+		time_t exp;
 		/* the path should be the MOUNT point ... */
 /*
 		exp = time(0) + 10*60;

@@ -39,7 +39,7 @@ const char *RES_HC_DIR = "resolvy";
 int   RES_HC_EXPIRE = 600; /* maximum validity */
 int   RES_CACHE_DISABLE = 0;
 int   RES_HC_EXPIRE_REFRESH = 15; /* minimum (forced) refresh interval */
-static int cache_cantopen;
+static time_t cache_cantopen;
 
 int NIS_inactive(PCStr(ypdomain),int set){ /* v9.9.12 new-140823d */
 	IStr(path,256);
@@ -146,8 +146,8 @@ int gethostbynameaddr_cacheX(PCStr(dir),PCStr(name),int rrc,char *rv[],xPVStr(rb
 	int ac;
 	int ac1,ai,aj;
 	const char *arb;
-	int now,ctime,lines,expired;
-	int lastmatch,prevmatch;
+	int lines,expired; time_t now,ctime;
+	time_t lastmatch,prevmatch;
 
 	/* if( isFullpath(dir) ) maybe this is obsolete restriction which
 	   is introduced when RES_HC_DIR could not be TMPDIR relative... */
@@ -167,7 +167,7 @@ int gethostbynameaddr_cacheX(PCStr(dir),PCStr(name),int rrc,char *rv[],xPVStr(rb
 	lastmatch = 0;
 
 	for( lines = 0; fgets(line,sizeof(line),cache) != NULL; lines++ ){
-		ctime = atoi(line);
+		ctime = atoll(line);
 		if( !noexpire )
 		if( RES_HC_EXPIRE < now - ctime ){
 			expired++;
@@ -214,7 +214,7 @@ int gethostbynameaddr_cacheX(PCStr(dir),PCStr(name),int rrc,char *rv[],xPVStr(rb
 			fseek(cache,0,0);
 			/* ignore stale cache entries */
 			while( fgets(line,sizeof(line),cache) != NULL ){
-				ctime = atoi(line);
+				ctime = atoll(line);
 				if( now - ctime <= RES_HC_EXPIRE )
 					break;
 			}
@@ -246,7 +246,7 @@ void puthost_cache(PCStr(nameaddr),char *rv[],int byname,PVStr(cname),int len,in
 	const unsigned char *a1;
 	CStr(cpath,1024);
 	FILE *cache;
-	int now;
+	time_t now;
 	int expire;
 
 	int cac;
@@ -271,14 +271,14 @@ void puthost_cache(PCStr(nameaddr),char *rv[],int byname,PVStr(cname),int len,in
 	now = time(0);
 	if( byname ){
 	    if( rv[0] == NULL ){
-		fprintf(cache,"%d ",now);
+		fprintf(cache,"%lld ",(long long)now);
 		a1 = (unsigned char *)UNKNOWN_HOSTADDR;
 		fprintf(cache,"%d.%d.%d.%d\t",a1[0],a1[1],a1[2],a1[3]);
 		fprintf(cache,"%s\n",nameaddr);
 		fflush(cache);
 	    }else
 	    for( ai = 0; a1 = (unsigned char *)rv[ai]; ai++ ){
-		fprintf(cache,"%d ",now);
+		fprintf(cache,"%lld ",(long long)now);
 /*
 		fprintf(cache,"%d.%d.%d.%d\t",a1[0],a1[1],a1[2],a1[3]);
 */
@@ -290,11 +290,11 @@ void puthost_cache(PCStr(nameaddr),char *rv[],int byname,PVStr(cname),int len,in
 	    }
 	}else{
 	    if( rv[0] == NULL ){
-		fprintf(cache,"%d ",now);
+		fprintf(cache,"%lld ",(long long)now);
 		fprintf(cache,"%s\t%s\n",nameaddr,UNKNOWN_HOSTNAME);
 		fflush(cache);
 	    }else{
-		fprintf(cache,"%d ",now);
+		fprintf(cache,"%lld ",(long long)now);
 		fprintf(cache,"%s\t",nameaddr);
 		for( ai = 0; n1 = rv[ai]; ai++ )
 			fprintf(cache,"%s%s",0<ai?" ":"",n1);

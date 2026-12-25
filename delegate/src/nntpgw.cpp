@@ -3376,8 +3376,9 @@ static void artAdmin(Connection *Conn,NewsEnv *env){
 				cpasq?cpasq:"",cpasa?cpasa:"");
 		}
 	    }else{
-		int times = decIntB32(cpasa);
-		if( times <= time(0)-120 || time(0) < times ){
+		/* the pass-String carries the lower 32 bits of the clock */
+		int age = (int)((unsigned int)time(0) - (unsigned int)decIntB32(cpasa));
+		if( 120 <= age || age < 0 ){
 			sprintf(admResp,"- ERROR: stale passString\n");
 			goto EXIT;
 		}

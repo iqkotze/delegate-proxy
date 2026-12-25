@@ -554,7 +554,7 @@ int relayFile2Fifo(FILE *fs,FILE *rfp,PCStr(regfile),PCStr(fifo)){
 	FILE *ffp;
 	CStr(buf,8*1024);
 	int siz,rem,rcc,rcc1;
-	int start;
+	time_t start;
 	time_t last = time(0);
 
 	ffp = fopen(fifo,"w+");

@@ -3163,7 +3163,7 @@ void dumpDGFL(void *me,FILE *tc);
 int setDebugX(Connection *Conn,PCStr(arg),int force);
 int captureLOG(Connection *Conn,FILE *tc,FILE *fc,int lns,int sec){
 	double St;
-	int oexp,nexp;
+	time_t nexp,oexp;
 	int leng = 0;
 	int ln = 0;
 	int icc,rcc,wcc;
@@ -3194,8 +3194,8 @@ int captureLOG(Connection *Conn,FILE *tc,FILE *fc,int lns,int sec){
 		lPUTUDPLOG() = nexp;
 		LOG_recvTid = getthreadid();
 		if( lLOGCTRL() ){
-			fprintf(stderr,"[%u] enabled UDPLOG: %d<%d\n",
-				getpid(),oexp,nexp);
+			fprintf(stderr,"[%u] enabled UDPLOG: %lld<%lld\n",
+				getpid(),(long long)oexp,(long long)nexp);
 		}
 	}else{
 		nexp = 0;
@@ -3275,8 +3275,8 @@ int captureLOG(Connection *Conn,FILE *tc,FILE *fc,int lns,int sec){
 		dumpDGFL(Conn,tc);
 		dumposf(tc,"capture",0,0,0);
 		dumpFILEX(tc,0);
-		fprintf(tc,"--Log S/R{%d,%d] err{%d,%d} exp=%d\r\n",
-			LogSent,LogRecv,LogSendErr,LogRecvErr,nexp);
+		fprintf(tc,"--Log S/R{%d,%d] err{%d,%d} exp=%lld\r\n",
+			LogSent,LogRecv,LogSendErr,LogRecvErr,(long long)nexp);
 	}
 	if( lPUTUDPLOG() == nexp ){
 		lPUTUDPLOG() = 0;

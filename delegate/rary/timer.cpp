@@ -41,7 +41,7 @@ typedef struct {
 typedef struct {
 	Timer	te_timeStack[16]; /**/
 	int	te_timeSp;
-	int	te_func_start;
+	time_t	te_func_start;
 	jmp_buf	te_func_env;
 } TimerEnv;
 static TimerEnv *timerEnv;

@@ -30,7 +30,7 @@ History:
 char *getcachedir(PVStr(path),int size);
 void DELEGATE_execmain(PCStr(command));
 typedef struct CronTab CTab;
-int sched_eval(CTab *Cron,long now,iFUNCP callback,void *arg);
+time_t sched_eval(CTab *Cron,time_t now,iFUNCP callback,void *arg);
 int sched_append(CTab *Cron,PCStr(cronspec));
 CTab *sched_create();
 
@@ -209,8 +209,8 @@ void DELEGATE_sched_action(DGC*Conn,PCStr(action))
 	}
 }
 
-int DELEGATE_sched_execute(int now,iFUNCP callback,void *Conn)
-{	int next;
+time_t DELEGATE_sched_execute(time_t now,iFUNCP callback,void *Conn)
+{	time_t next;
 
 	next = sched_eval(Cron,now,callback,Conn);
 	return next;
@@ -227,8 +227,8 @@ void scan_CRON(DGC*Conn,PCStr(cronspec))
  * CRONS -- per session scheduler
  */
 static CTab *SubCron;
-int DELEGATE_session_sched_execute(int now,iFUNCP callback,void *Conn)
-{	int next;
+time_t DELEGATE_session_sched_execute(time_t now,iFUNCP callback,void *Conn)
+{	time_t next;
 
 	next = sched_eval(SubCron,now,callback,Conn);
 	return next;

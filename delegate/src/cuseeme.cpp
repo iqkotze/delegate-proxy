@@ -88,7 +88,7 @@ typedef struct {
 	int	clientID;
 	int	confID;
 	int	failed;
-	int	lasttime;
+	time_t	lasttime;
 	int	disable;
 } Client;
 
@@ -152,7 +152,7 @@ static int getRouter(PCStr(host),int port)
 	rp->Rport = port;
 	return Routerx;
 }
-static void addClient(int curtime,PCStr(host),int port,Addr *caddr)
+static void addClient(time_t curtime,PCStr(host),int port,Addr *caddr)
 {	int ci;
 	Client *ca;
 	int routerx;
@@ -227,11 +227,11 @@ static void closeClient(Addr *caddr)
 		clientp(ci)->disable = 1;
 }
 
-static void toClients(int curtime,int svsock,VideoPacketHeader *vp,int len)
+static void toClients(time_t curtime,int svsock,VideoPacketHeader *vp,int len)
 {	int ci;
 	int wcc;
 	Client *ca;
-	int timeout;
+	time_t timeout;
 	Client *rp;
 
 	timeout = curtime - CLIENT_TIMEOUT;
@@ -337,7 +337,7 @@ static void getServerAddr(PCStr(myhost),int myport)
 	int wcc,rcc;
 	CStr(rhost,17);
 	int rport;
-	int bgntime;
+	time_t bgntime;
 	VideoPacketHeader vpk;
 
 	Vctl.header.routing.src.family = kClient;
@@ -399,7 +399,7 @@ int service_cuseeme(Connection *Conn,int svsock,int myport)
 	int rport;
 	Addr client;
 	int ucount,ubytes,dcount,dbytes;
-	int bgntime,curtime,nexttime;
+	time_t bgntime,curtime,nexttime;
 	CStr(shost,128); /* socket host if using */
 	int sport;
 	const char *aaddr;

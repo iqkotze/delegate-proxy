@@ -68,7 +68,7 @@ void smtplog(Connection *Conn,PCStr(fmt),...);
 
 typedef struct {
 	struct { defQStr(ereason); } sg_ereason;
-	int	sg_starttime;
+	time_t	sg_starttime;
 } SmtpGateEnv;
 static SmtpGateEnv smtpGateEnvs[MAX_THREADS];
 #define smtpGateEnv smtpGateEnvs[getthreadgix(0)]
@@ -2167,7 +2167,7 @@ static int lock_counter1(FILE *counter,PCStr(rpath),int timeout)
 static FILE *lock_counter(PCStr(name),FILE *mfp,int *countp,FILE *log)
 {	CStr(rpath,1024);
 	FILE *counter;
-	int opid,otime;
+	int opid; time_t otime;
 	CStr(line,1024);
 	int count;
 
@@ -2183,7 +2183,7 @@ static FILE *lock_counter(PCStr(name),FILE *mfp,int *countp,FILE *log)
 		count = 0;
 		opid = 0;
 		fgets(line,sizeof(line),counter);
-		sscanf(line,"%d pid=%d time=%d",&count,&opid,&otime);
+		sscanf(line,"%d pid=%d time=%ld",&count,&opid,&otime);
 		if( count == 0 )
 			count = 1;
 	}else
@@ -2212,8 +2212,8 @@ static void unlock_counter(FILE *counter,int count,int inc,FILE *log)
 	if( inc ){
 		fseek(counter,0,0);
 		count += inc;
-		fprintf(counter,"%d pid=%d time=%d\r\n",
-			count,getpid(),itime(0));
+		fprintf(counter,"%d pid=%d time=%lld\r\n",
+			count,getpid(),(long long)time(0));
 		fflush(counter);
 		lfprintf(log,NULL,"set Counter -- %d\r\n",count);
 	}

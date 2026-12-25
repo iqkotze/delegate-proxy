@@ -242,7 +242,7 @@ void (beBoundProxy)(Connection *Conn,PCStr(user),int timeout,iFUNCP func,...)
 	CStr(clhost,MaxHostNameLen);
 	int rcode;
 	FILE *ccfp;
-	int ccc,start,done;
+	int ccc; time_t start,done;
 	int startSerno;
 	int fdv[3],rfdv[3];
 	VARGSE(8,func);
@@ -335,11 +335,11 @@ BIND/CONNECT AT LOCLHOST PORT ONLY
 
 		done = time(0L);
 		StrftimeLocal(AVStr(stime),sizeof(stime),TIMEFORM_ANSI_C,done,0);
-		fprintf(ccfp,"[%s] done, %d seconds\n",stime,done-start);
+		fprintf(ccfp,"[%s] done, %d seconds\n",stime,ll2i(done-start));
 		fflush(ccfp);
 		lock_unlock(fileno(ccfp));
 		sv1log("%sCC [%d] done, %d requests / %d seconds\n",
-			DST_PROTO,ccc,RequestSerno-startSerno,done-start);
+			DST_PROTO,ccc,RequestSerno-startSerno,ll2i(done-start));
 
 		if( rcode != 0 ){
 			sv1log("serverCC: exit by exit code=%d\n",rcode);

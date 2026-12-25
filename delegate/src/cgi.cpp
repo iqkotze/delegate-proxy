@@ -822,7 +822,7 @@ int exec_cgi(Connection *Conn,PCStr(req),PCStr(reqhead),PCStr(scriptpath),PCStr(
 	fclose(pfp[0]);
 
 	if( 0 < pid ){
-	    int xpid,start,ntry;
+	    int xpid,ntry; time_t start;
 
 	    start = time(NULL);
 	    {
