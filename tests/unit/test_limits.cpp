@@ -45,7 +45,8 @@ TEST(Limits, MeminfoDoesNotOverflowAbove2GB) {
 	FileSize memfree = procMeminfo("MemFree");
 	if (memfree < 0) GTEST_SKIP() << "no /proc/meminfo";
 	FileSize ina = getMeminfo("inactive");
-	EXPECT_GE(ina, memfree);
+	// free memory changes between the two reads, an overflow is off by 4 GiB
+	EXPECT_GE(ina, memfree - 1 * kGiB);
 	FileSize avail = getMeminfo("available");
 	EXPECT_GT(avail, 0);
 }

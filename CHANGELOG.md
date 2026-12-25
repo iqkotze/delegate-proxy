@@ -36,6 +36,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Code und Build-Dateien für alle Plattformen außer Linux amd64, rund 25.000 Zeilen (`feature/remove-non-linux-code`)
 
 ### Behoben
+- Test `Limits.MeminfoDoesNotOverflowAbove2GB` schlägt nicht mehr fehl, wenn sich der freie Speicher zwischen zwei Messungen ändert (`bugfix/limits-test-race`)
 - `ARPCONF=cache-size` setzt jetzt die Cachegröße statt der Gültigkeitsdauer (#1) (`bugfix/arpconf-cache-size`)
 - Callbacks werden mit ihrem echten Funktionstyp aufgerufen, clang-UBSan ohne Meldung, Preset `ubsan-clang` (`bugfix/callback-types`)
 - Typkonflikt beim MAXIMA-Callback (`bugfix/scan-list-callback-type`)
